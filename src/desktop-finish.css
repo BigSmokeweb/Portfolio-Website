@@ -1,0 +1,459 @@
+@media (min-width: 1200px) {
+  .desktop {
+    --chrome: rgba(34, 34, 44, 0.81);
+    --active: #b9adff;
+    --roll: #ffffff13;
+    --press: #ffffff20;
+    --panel-shadow: 0 16px 42px #05051162, 0 2px 8px #05051142, inset 0 1px #ffffff0b;
+    --edge: 1px solid #ffffff21;
+    --round: 9px;
+    --control: 5px;
+    font:
+      13px/1.4 'Segoe UI Variable Text',
+      'Segoe UI',
+      sans-serif;
+  }
+  .desktop .wallpaper:not(.wallpaper-midnight) > svg:not(.silk-art) {
+    display: none;
+  }
+  .desktop .wallpaper-blue .silk-art {
+    filter: hue-rotate(-39deg);
+  }
+  .desktop .desktop-shortcut {
+    gap: 5px;
+    text-shadow: 0 1px 4px black;
+  }
+  .desktop .desktop-shortcut > span:last-child {
+    font-size: 12px;
+    color: #fff;
+  }
+  .desktop .taskbar,
+  .desktop .os-panel {
+    background: linear-gradient(125deg, #ffffff06, transparent 65%), var(--chrome);
+    backdrop-filter: blur(32px) saturate(165%);
+    border: var(--edge);
+    box-shadow: var(--panel-shadow);
+    border-radius: var(--round);
+  }
+  .desktop .taskbar {
+    bottom: 0;
+    height: 52px;
+    width: 100%;
+    max-width: none;
+    left: 0;
+    transform: none;
+    justify-content: center;
+    padding: 4px 0;
+    gap: 4px;
+    border-radius: 0;
+    border-width: 1px 0 0;
+    background-color: #19182bba;
+  }
+  .desktop .taskbar-divider {
+    display: none;
+  }
+  .desktop .taskbar-app {
+    width: 42px;
+    height: 41px;
+  }
+  .desktop .taskbar-app > .app-icon {
+    width: 27px !important;
+    height: 27px !important;
+  }
+  .desktop .taskbar-search {
+    min-width: 146px;
+    height: 32px;
+    background: #ffffff10;
+  }
+  .desktop .taskbar .taskbar-clock,
+  .desktop .taskbar .system-tray,
+  .desktop .taskbar .notification-button,
+  .desktop .taskbar .show-desktop {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 40px;
+  }
+  .desktop .system-tray {
+    right: 139px;
+  }
+  .desktop .taskbar-clock {
+    right: 50px;
+    line-height: 1.15;
+    text-align: right;
+    gap: 2px;
+    align-items: flex-end;
+  }
+  .desktop .notification-button {
+    right: 10px;
+    min-width: 36px;
+  }
+  .desktop .show-desktop {
+    right: 5px;
+  }
+  .desktop .taskbar-app.active {
+    background: #ffffff16;
+    border: 1px solid #ffffff10;
+  }
+  .desktop .taskbar-app.active > i {
+    background: var(--active);
+  }
+  .desktop .taskbar-app.running:not(.active) > i {
+    background: #e6e2ef91;
+    width: 6px;
+  }
+  .desktop .app-window {
+    border: 1px solid #ffffff24;
+    box-shadow: 0 5px 15px #0004;
+    border-radius: var(--round);
+    background: #1d1d20;
+  }
+  .desktop .app-window.is-active {
+    border-color: #ffffff42;
+    box-shadow:
+      0 23px 60px #05031299,
+      0 3px 13px #0006;
+  }
+  .desktop .app-window.is-maximized {
+    height: calc(100% - 52px) !important;
+    border-radius: 0;
+  }
+  .desktop .app-window:not(.is-active) .window-titlebar {
+    background: #29292c;
+  }
+  .desktop .app-window:not(.is-active) .window-titlebar > * {
+    opacity: 0.65;
+  }
+  .desktop .is-active .window-titlebar {
+    background: linear-gradient(120deg, #3c384f, #2d2c38 75%);
+  }
+  .desktop .window-tab {
+    background: #222225;
+    font-size: 13px;
+    gap: 9px;
+    padding: 0 12px;
+  }
+  .desktop .is-active .window-tab {
+    box-shadow: inset 0 2px #bfb3ff;
+  }
+  .desktop .window-titlebar {
+    height: 42px;
+  }
+  .desktop .explorer-address,
+  .desktop .explorer-status,
+  .desktop .explorer-sidebar {
+    background: #202023;
+  }
+  .desktop .explorer-toolbar {
+    background: #252528;
+    height: 46px;
+  }
+  .desktop .explorer-content,
+  .desktop .bin-app {
+    background: #19191c;
+  }
+  .desktop .explorer-sidebar > button {
+    padding: 9px 12px;
+  }
+  .desktop .section-label {
+    margin-bottom: 12px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .desktop .drive-grid {
+    margin-bottom: 22px;
+  }
+  .desktop .explorer-status,
+  .desktop .drive-card small,
+  .desktop .recommended-folders small {
+    font-size: 12px;
+    color: #c1c1c9;
+  }
+  .desktop .explorer-status {
+    min-height: 30px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .desktop .explorer-status > span:last-child {
+    overflow: hidden;
+  }
+  .desktop
+    .os-panel:is(.launcher-panel, .system-panel, .calendar-panel, .notification-centre, .notification) {
+    bottom: 64px;
+    max-height: calc(100% - 80px);
+  }
+  .desktop .task-popup {
+    bottom: 58px;
+  }
+  .desktop .launcher-panel {
+    width: 586px;
+    padding: 30px 32px 0;
+  }
+  .desktop .launcher-footer {
+    margin: 0 -32px;
+    padding: 14px 32px;
+    background: #11121b54;
+  }
+  .desktop .launcher-search {
+    border-radius: 20px;
+    height: 36px;
+    padding-inline: 16px;
+    border: 1px solid #ffffff20;
+    background: #10101890;
+  }
+  .desktop .launcher-search kbd {
+    font-size: 11px;
+    color: #c3bfcd;
+  }
+  .desktop .launcher-label {
+    font-weight: 600;
+    margin: 26px 8px 12px;
+  }
+  .desktop .pinned-grid button {
+    padding: 12px 0;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .desktop .os-panel .recommended-folders button {
+    padding: 12px;
+    gap: 12px;
+  }
+  .desktop .launcher-panel .launcher-search input:focus,
+  .desktop .explorer-search input:focus {
+    outline: none;
+    background: none;
+  }
+  .desktop :is(.launcher-search, .explorer-search):focus-within {
+    border-bottom: 2px solid var(--active);
+  }
+  .desktop .desktop-context {
+    padding: 5px;
+    width: 224px;
+  }
+  .desktop .desktop-context > button {
+    min-height: 33px;
+    gap: 10px;
+    text-align: left;
+    padding: 7px 12px;
+    font-size: 13px;
+    justify-content: flex-start;
+  }
+  .desktop .desktop-context > button > svg:first-child {
+    margin-left: 0;
+  }
+  .desktop .desktop-context > button:not(:has(svg)) {
+    padding-left: 38px;
+  }
+  .desktop
+    :is(
+      .folder-item,
+      .desktop-shortcut,
+      .explorer-sidebar > button,
+      .drive-card,
+      .os-panel button,
+      .taskbar-app,
+      .explorer-toolbar button,
+      .doc-list button,
+      .navigation-buttons button
+    ) {
+    border-radius: var(--control);
+  }
+  .desktop :is(button:not(:disabled), a, select) {
+    cursor: default;
+    transition:
+      background-color 0.11s,
+      color 0.11s,
+      border-color 0.11s,
+      box-shadow 0.11s;
+  }
+  .desktop :is(button:not(:disabled), a):hover {
+    background-color: var(--roll);
+  }
+  .desktop :is(button:not(:disabled), a):active {
+    box-shadow: inset 0 0 0 100px #ffffff12;
+    color: white;
+  }
+  .desktop :is(button:not(:disabled), a, select, input):focus-visible {
+    outline: 2px solid #e3dfff;
+    outline-offset: -2px;
+  }
+  .desktop :is(button.selected, button[aria-pressed='true'], button[aria-expanded='true']) {
+    background-color: #b1a3ff27;
+  }
+  .desktop :is(button.selected, button[aria-pressed='true']):hover {
+    background-color: #b1a3ff40;
+  }
+  .desktop .window-controls .window-close:hover,
+  .desktop .task-preview > div button:hover {
+    background: #c42b1c;
+  }
+  .desktop .quick-settings > button.on:hover,
+  .desktop .primary-button:hover {
+    background: #e1d4ff;
+    color: #24162f;
+  }
+  .desktop .quick-settings > button.on:active,
+  .desktop .primary-button:active {
+    color: #24162f;
+  }
+  .desktop .desk-glyph {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .desktop .os-panel .session-user > span {
+    background: linear-gradient(150deg, #6979b8, #584283);
+  }
+  .desktop .wallpaper-swatch.selected {
+    box-shadow: 0 0 0 2px var(--active);
+  }
+  @container app (max-width:730px) {
+    .desktop .explorer-sidebar > button {
+      padding: 9px 0;
+    }
+  }
+  @container app (max-width:650px) {
+    .desktop .explorer-status > span:last-child {
+      display: none;
+    }
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: black;
+    opacity: var(--dim, 0);
+    pointer-events: none;
+    z-index: 20000;
+  }
+  .desktop .system-panel {
+    width: 360px;
+    padding-top: 20px;
+  }
+  .desktop .system-panel .system-session {
+    display: none;
+  }
+  .desktop .quick-settings > button {
+    padding: 14px 3px;
+    gap: 8px;
+  }
+  .desktop .quick-settings > button > span {
+    font-size: 12px;
+  }
+  .levels {
+    display: grid;
+    gap: 10px;
+    padding: 18px 0;
+  }
+  .levels > label,
+  .levels > div {
+    display: grid;
+    grid-template-columns: 30px 1fr 45px;
+    align-items: center;
+    gap: 10px;
+    justify-items: center;
+    min-height: 32px;
+  }
+  .levels input {
+    width: 100%;
+    accent-color: var(--active);
+    cursor: pointer;
+    height: 20px;
+  }
+  .levels button {
+    width: 30px;
+    height: 30px;
+    border-radius: 5px;
+  }
+  .levels output {
+    justify-self: end;
+    font-size: 12px;
+    color: #e3e1ed;
+    font-variant-numeric: tabular-nums;
+  }
+  .desktop .system-panel footer button {
+    padding: 5px;
+    border-radius: 4px;
+  }
+}
+@media (min-width: 1200px) {
+  .desktop .app-window {
+    animation: none;
+  }
+  .desktop .os-panel {
+    animation: reveal-panel 0.155s cubic-bezier(0.18, 0.74, 0.26, 1) both;
+  }
+  .desktop .desktop-context,
+  .desktop .task-preview {
+    animation: reveal-menu 0.115s ease-out both;
+  }
+  .desktop .taskbar-app:active > .app-icon {
+    scale: 0.92;
+  }
+  .desktop .taskbar-app > .app-icon {
+    transition: scale 0.12s ease-out;
+  }
+  .desktop .taskbar-app > i {
+    transition:
+      width 0.14s,
+      background-color 0.14s;
+  }
+  .desktop .notification {
+    animation: reveal-notice 0.18s ease-out both;
+  }
+  .reduce-motion .desktop * {
+    transition: none !important;
+    animation: none !important;
+  }
+  .reduce-motion .desktop .taskbar-app:active > .app-icon {
+    scale: 1;
+  }
+}
+@keyframes reveal-panel {
+  from {
+    translate: 0 12px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes reveal-menu {
+  from {
+    translate: 0 3px;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+@keyframes reveal-notice {
+  from {
+    translate: 16px 0;
+    opacity: 0;
+  }
+  to {
+    translate: 0 0;
+    opacity: 1;
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop .desktop-context button svg:only-child {
+    margin-left: 0;
+  }
+  .desktop .app-window .explorer-content {
+    overscroll-behavior: contain;
+  }
+  .desktop .task-popup.desktop-context button {
+    padding-left: 12px;
+  }
+  .desktop .file-editor textarea:focus-visible {
+    box-shadow: inset 0 -2px #b9adff;
+  }
+}

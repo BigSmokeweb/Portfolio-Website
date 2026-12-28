@@ -40,3 +40,24 @@ test('every app opens within the visible workspace at desktop, laptop and phone 
 test('reopening a folder requests navigation even when its stored path is unchanged',()=>{
   reset();state().open('explorer','projects');const first=state().windows[0].navigation;state().open('explorer','projects');assert.equal(state().windows[0].folder,'projects');assert.ok(state().windows[0].navigation>first);assert.equal(state().windows.length,1);
 });
+
+test('notification centre retains dismissed toasts and limits session history',()=>{
+ const os=state();
+ os.dismiss();
+ for(let i=0;i<52;i++)os.notify('Title',String(i));
+ assert.equal(state().notices.length,50);
+ assert.equal(state().notices[0].message,'51');
+ assert.equal(new Set(state().notices.map(n=>n.id)).size,50);
+ useOS.setState({toast:null});
+ assert.equal(state().notices.length,50);
+ os.dismiss(state().notices[0].id);
+ assert.equal(state().notices.length,49);
+ os.dismiss();assert.equal(state().unread,0);assert.equal(state().notices.length,0);
+});
+test('virtual levels clamp, mute and restore a usable volume',()=>{
+ state().setBrightness(-3);assert.equal(state().brightness,20);
+ state().setBrightness(150);assert.equal(state().brightness,100);
+ state().setSound(true);state().setVolume(0);assert.equal(state().sound,false);
+ state().setSound(true);assert.equal(state().volume,50);
+ state().setSound(false);state().setVolume(80);assert.equal(state().sound,false);
+});

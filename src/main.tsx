@@ -4,5 +4,6 @@ import './styles.css';
 import App from './App';
 
 import './responsive.css';
+import './desktop-finish.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

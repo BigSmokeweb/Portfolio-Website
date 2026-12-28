@@ -1,0 +1,146 @@
+@media (min-width: 1200px) {
+  .file-editor,
+  .doc-list {
+    font-size: 13px;
+    color: #efeff3;
+    min-height: 0;
+    overflow: auto;
+  }
+  .file-editor {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    background: #1b1b1e;
+  }
+  .file-editor svg,
+  .doc-list svg {
+    width: 16px;
+    height: 16px;
+  }
+  .file-editor button,
+  .doc-list button,
+  .doc-tools,
+  .file-picker,
+  .edit-name,
+  .file-editor footer,
+  .doc-row > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .file-editor button,
+  .doc-list button {
+    padding: 8px;
+    border-radius: 5px;
+  }
+  .doc-tools,
+  .file-picker,
+  .edit-name,
+  .file-editor footer {
+    padding: 6px 10px;
+    background: #252529;
+    flex-wrap: wrap;
+  }
+  .file-picker,
+  .edit-name {
+    border-block: 1px solid #ffffff12;
+    background: #202024;
+  }
+  .edit-name input,
+  .file-picker select {
+    flex: 1;
+    min-width: 70px;
+    border: 1px solid #ffffff26;
+    border-radius: 5px;
+    background: #17171a;
+    color: inherit;
+    padding: 7px;
+    font: inherit;
+  }
+  .edit-name small {
+    flex-basis: 100%;
+    color: #ffb7ac;
+  }
+  .file-editor textarea {
+    resize: none;
+    flex: 1;
+    min-height: 80px;
+    padding: 18px 22px;
+    font:
+      15px/1.65 Consolas,
+      monospace;
+    outline: none !important;
+  }
+  .file-editor footer {
+    justify-content: space-between;
+    font-size: 12px;
+    color: #c5c5ca;
+    padding: 9px 15px;
+  }
+  .app-bin .doc-list {
+    padding: 20px;
+  }
+  .doc-list header {
+    font-size: 17px;
+    font-weight: 500;
+    margin: 0 0 16px;
+  }
+  .doc-list header span,
+  .doc-row time,
+  .doc-head,
+  .doc-list p {
+    font-size: 12px;
+    color: #b9bac4;
+  }
+  .doc-list header span {
+    margin-left: 10px;
+  }
+  .doc-row {
+    display: grid;
+    grid-template-columns: minmax(130px, 1fr) minmax(130px, 0.8fr) 92px;
+    align-items: center;
+    min-width: 365px;
+    min-height: 40px;
+    border-bottom: 1px solid #ffffff12;
+  }
+  .doc-row .edit-name {
+    grid-column: 1/-1;
+  }
+  .doc-file span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .doc-file svg {
+    color: #a4d6ff;
+    flex: none;
+  }
+  .doc-row:not(.doc-head):hover,
+  .file-editor button:hover,
+  .doc-list button:hover {
+    background: #ffffff0e;
+  }
+  @container app (max-width:630px) {
+    .doc-row {
+      grid-template-columns: minmax(100px, 1fr) 85px;
+      min-width: 190px;
+    }
+    .doc-row time,
+    .doc-head span:nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+@media (min-width: 1200px) {
+  .doc-list .doc-row.chosen {
+    background: #639cf036;
+    border-radius: 5px;
+  }
+  .doc-row .doc-file:focus-visible {
+    outline-offset: -2px;
+  }
+  .explorer-content > .doc-list:not(:first-child) {
+    margin-top: 22px;
+  }
+}

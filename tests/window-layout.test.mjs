@@ -17,3 +17,18 @@ for(const [width,height] of [[320,568],[390,844],[740,360],[760,320],[844,390],[
     assert.deepEqual(fitWindow(original,{width:1920,height:1080}),original);
   });
 }
+
+import {resizeEdge,snapTarget} from '../src/window-layout.ts';
+test('all eight resize edges respect the original opposite edge',()=>{
+ const view={width:1400,height:900},box={x:200,y:90,width:650,height:500};
+ for(const edge of ['n','s','w','e','nw','ne','sw','se']){
+   const result=resizeEdge(box,edge,20,30,view);
+   assert.equal(result.x,edge.includes('w')?220:200);
+   assert.equal(result.y,edge.includes('n')?120:90);
+   assert.equal(result.x+result.width,edge.includes('e')?870:850);
+   assert.equal(result.y+result.height,edge.includes('s')?620:590);
+ }
+ assert.equal(snapTarget(700,2,view),'maximize');
+ assert.equal(snapTarget(1398,3,view).width,696);
+ assert.equal(snapTarget(1398,3,view).height,411);
+});

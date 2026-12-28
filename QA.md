@@ -46,3 +46,31 @@ Revised the virtual PC interface with neutral window chrome, clearer native-styl
 The desktop fades in over the first 12% of scrolling. The same live desktop remains inside the monitor throughout the zoom. Check single-click folder navigation halfway in and shutdown from both halfway and full zoom. The lock screen remains available from Start. All 22 tests and the production build passed. Tests cover camera transforms, desktop alignment, fade timing, and window bounds.
 
 The updated localhost preview responds with HTTP 200 and serves the revised desktop stylesheet and camera module. Visual browser verification for this revision could not run: the computer-use helper fails to start with Windows error 267 after the workspace drive changed from E: to D:. Earlier browser screenshots describe the prior version, not this revision.
+
+## Desktop revision following 7365d5b
+
+Chrome checks used 1366 × 768 and partial zoom with actual pointer coordinates. The earlier browser helper problem was worked around using isolated headless Chrome. Each stage passed npm test and npm run build.
+
+| Stage | Tests | Browser checks |
+| --- | --- | --- |
+| 1 | 24 | Rearranged an icon, reloaded, checked position, selected multiple icons with a box, opened This PC and Projects without zooming |
+| 2 | 24 | Open and Properties menus, project properties, icon size, sort by name, refresh, alignment at partial zoom |
+| 3 | 25 | Grid and Details navigation, Shift range, highlighted rows, count, Enter and Back |
+| 4 | 26 | Hover and restore previews, taskbar menu, Start arrows, Explorer state after unlock, left resize, left snap and close |
+| 5 | 27 | Loading cursor, notification history and clearing, sound preference, shutdown return, 390/1199/1200 device boundaries |
+
+Reviewed screenshots of Explorer at partial and full zoom and verified the same two selections survived. Start search opened Terminal with Enter. Other browsers, real touch hardware, audible quality, all eight resize directions by hand, and missing personal links remain unverified. Automated geometry tests cover all eight directions.
+
+## Desktop files and visual refinement
+
+All stages passed npm test and npm run build. Browser tests used isolated Chrome at 1366 × 768 on localhost. Screenshots are under the local ignored qa directory.
+
+| Stage | Node tests | Browser checks | Screenshot |
+| --- | --- | --- | --- |
+| File lifecycle | 29 | Created two notes, saved, reloaded, reopened the correct text, deleted, restored | desktop-1.png |
+| Input | 30 | Desktop arrows and Enter, F2, Delete, restore via menu at half zoom | desktop-2.png |
+| Visuals | 30 | Original SVG icons, active window, Start and title-bar actions | desktop-3.png |
+| Controls | 31 | Brightness overlay, mute, keyboard adjustment and saved levels | desktop-4.png |
+| Motion | 31 | Launch keyframes, lock and unlock, hover preview, notification centre and reduced motion | desktop-5.png |
+
+No real device settings are changed. Physical audio, screen reader behavior, browser storage eviction and browsers other than Chrome were not tested.

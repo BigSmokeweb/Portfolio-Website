@@ -1,0 +1,318 @@
+@media (min-width: 1200px) {
+  .desktop .icon-field {
+    display: block;
+    right: 8px;
+    touch-action: none;
+    user-select: none;
+  }
+  .desktop .icon-field .desktop-shortcut {
+    position: absolute;
+    width: 92px;
+    cursor: default;
+  }
+  .desktop .icon-field .desktop-shortcut.selected {
+    background: #6099d84a;
+    border-color: #a6d3ff70;
+  }
+  .selection-box {
+    position: absolute;
+    background: #368bf433;
+    border: 1px solid #82baff;
+    z-index: 4;
+    pointer-events: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop .win-menu,
+  .desktop .item-properties {
+    position: absolute;
+    z-index: 12000;
+    max-height: calc(100% - 10px);
+    overflow: auto;
+  }
+  .desktop .win-menu button {
+    min-height: 34px;
+    padding: 8px 10px;
+  }
+  .desktop .win-menu hr,
+  .item-properties hr {
+    border: 0;
+    border-top: 1px solid #ffffff19;
+    margin: 5px;
+  }
+  .desktop .win-menu button:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .desktop .item-properties {
+    padding: 20px;
+    width: 315px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .item-properties p {
+    margin: 14px 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #ccc;
+  }
+  .item-properties b {
+    float: right;
+    color: white;
+    font-weight: 400;
+  }
+  .item-properties button {
+    display: block;
+    margin-left: auto;
+    min-width: 76px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop-preview:has(.icon-field),
+  .desktop:has(.icon-field) {
+    overflow: clip;
+    overflow-anchor: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  .desktop .folder-grid .folder-item[aria-pressed='true'] {
+    background: #518cca55;
+    border-color: #a6d3ff66;
+  }
+  .desktop .folder-grid.details-view {
+    display: block;
+    min-width: 430px;
+  }
+  .desktop .details-view .folder-item,
+  .details-heading {
+    display: grid;
+    grid-template-columns: 27px minmax(110px, 1fr) 95px minmax(150px, 1.6fr);
+    gap: 8px;
+    text-align: left;
+    width: 100%;
+    padding: 7px 10px;
+    align-items: center;
+    color: #ccc;
+    font-size: 12px;
+  }
+  .details-heading {
+    border-bottom: 1px solid #ffffff24;
+    margin-bottom: 4px;
+  }
+  .details-heading span:first-child {
+    grid-column: span 2;
+  }
+  .desktop .details-view .folder-item > .folder-icon {
+    width: 23px !important;
+    height: 20px !important;
+  }
+  .desktop .details-view .folder-item small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    color: #b7b7b7;
+  }
+  .desktop .details-view .folder-chevron {
+    display: none;
+  }
+  .desktop .explorer-status > span:first-child {
+    white-space: nowrap;
+  }
+  @container app (max-width:580px) {
+    .desktop .explorer-status {
+      display: flex;
+    }
+    .desktop .explorer-toolbar .command-divider {
+      display: none;
+    }
+  }
+}
+@media (min-width: 1200px) {
+  .desktop .window-copy {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    pointer-events: none;
+    background: #202020;
+    border: 1px solid #78698c;
+    border-radius: 8px;
+  }
+  .task-popup {
+    position: absolute;
+    bottom: 77px;
+    transform: translateX(-50%);
+    padding: 8px;
+    width: 248px;
+    z-index: 12000;
+  }
+  .task-preview > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 0 0 6px 4px;
+  }
+  .task-preview > div button {
+    margin-left: auto;
+    width: 28px;
+    height: 25px;
+    border-radius: 4px;
+  }
+  .task-preview > div button:hover {
+    background: #c42b1c;
+  }
+  .thumb-frame {
+    width: 230px;
+    height: 135px;
+    position: relative;
+    overflow: hidden;
+    background: #100f15;
+    border-radius: 5px;
+  }
+  .thumb-action {
+    display: block;
+  }
+  .thumb-action:hover {
+    outline: 1px solid #9983c9;
+  }
+  .desktop .launcher-panel :focus-visible {
+    outline: 2px solid #c4b0f2;
+    outline-offset: -2px;
+    background-color: #ffffff12;
+  }
+}
+@media (min-width: 1200px) {
+  .edge {
+    position: absolute;
+    z-index: 5;
+    touch-action: none;
+  }
+  .edge-n,
+  .edge-s {
+    height: 5px;
+    left: 9px;
+    right: 9px;
+  }
+  .edge-w,
+  .edge-e {
+    width: 5px;
+    top: 9px;
+    bottom: 9px;
+  }
+  .edge-nw,
+  .edge-ne,
+  .edge-sw,
+  .edge-se {
+    width: 11px;
+    height: 11px;
+  }
+  .edge-n,
+  .edge-nw,
+  .edge-ne {
+    top: 0;
+  }
+  .edge-s,
+  .edge-sw,
+  .edge-se {
+    bottom: 0;
+  }
+  .edge-w,
+  .edge-nw,
+  .edge-sw {
+    left: 0;
+  }
+  .edge-e,
+  .edge-ne,
+  .edge-se {
+    right: 0;
+  }
+  .snap-guide {
+    position: absolute;
+    z-index: 9000;
+    pointer-events: none;
+    background: #97baff28;
+    border: 2px solid #bdd8ff99;
+    border-radius: 9px;
+  }
+}
+@media (min-width: 1200px) {
+  .desktop.app-loading,
+  .desktop.app-loading * {
+    cursor: progress !important;
+  }
+  .notification-button b {
+    position: absolute;
+    right: 1px;
+    top: 2px;
+    background: #cfb6ff;
+    color: #221432;
+    font-size: 10px;
+    border-radius: 12px;
+    min-width: 16px;
+    line-height: 16px;
+  }
+  .notification-button[aria-expanded='true'] {
+    background: #ffffff16;
+  }
+  .notification-centre {
+    position: absolute;
+    bottom: 84px;
+    right: 16px;
+    padding: 16px;
+    width: 355px;
+    max-height: calc(100% - 100px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .notification-centre header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .notification-centre button {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: #ffffff0e;
+  }
+  .notification-centre button:hover {
+    background: #ffffff22;
+  }
+  .notification-centre article {
+    background: #ffffff09;
+    padding: 12px;
+    margin-top: 12px;
+    border-radius: 7px;
+  }
+  .notification-centre article p {
+    color: #ddd;
+    margin: 7px 0;
+    line-height: 1.5;
+    font-size: 13px;
+  }
+  .notification-centre small,
+  .no-notices {
+    color: #bcbcbc;
+    font-size: 12px;
+  }
+  .no-notices {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 40px 10px;
+  }
+}
+@media (min-width: 1200px) {
+  .desktop .app-window:focus {
+    outline: none;
+  }
+  .desktop .task-popup.desktop-context {
+    top: auto;
+  }
+}
