@@ -1,0 +1,141 @@
+.work-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+  container-type: inline-size;
+}
+.work-list .work-row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 15px;
+  text-align: left;
+  padding: 10px;
+  border-radius: 10px;
+  background: #ffffff08;
+  border: 1px solid #ffffff14;
+  width: 100%;
+}
+.work-row:is(:hover, :focus-visible),
+.work-detail button:hover,
+.work-links a:hover {
+  background: #ffffff18;
+}
+.work-row :is(img, .work-code) {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 1.62;
+  object-fit: cover;
+  background: linear-gradient(135deg, #433665, #292743);
+  color: #c7bafa;
+  border-radius: 6px;
+}
+.work-row strong,
+.work-row small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.work-row strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.work-row small {
+  font-size: 12px;
+  color: #c1bdce;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.work-detail {
+  padding-bottom: 20px;
+  max-width: 960px;
+  overflow-wrap: anywhere;
+}
+.work-detail h2 {
+  font-size: clamp(23px, 3vw, 32px);
+  font-weight: 500;
+  margin: 12px 0;
+}
+.work-detail p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #cec9d9;
+  margin-bottom: 16px;
+}
+.work-detail .tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.work-detail .tech-tags span {
+  font-size: 12px;
+}
+.work-detail > img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+.work-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 18px 0;
+}
+.work-links a,
+.work-detail button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: #ddd5ff;
+  text-decoration: none;
+}
+.work-links a {
+  background: #afa1ff22;
+  border: 1px solid #c7c0ff40;
+}
+.work-links a:first-child {
+  background: #c3bafa;
+  color: #17142d;
+}
+.work-links a:first-child:hover {
+  background: #e3dcff;
+}
+@container (max-width:440px) {
+  .work-list .work-row {
+    grid-template-columns: 66px minmax(0, 1fr) 16px;
+    gap: 9px;
+    padding: 9px;
+  }
+}
+.contact-options button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.contact-options button small {
+  white-space: normal;
+}
+
+.browser-projects {
+  width: min(470px, 100%);
+  flex: none;
+  display: grid;
+}
+.browser-projects button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 12px;
+  border-bottom: 1px solid #ffffff16;
+  color: #dcd5f7;
+  text-align: left;
+}
+.browser-projects button:hover {
+  background: #ffffff10;
+}

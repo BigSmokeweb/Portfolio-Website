@@ -1,4 +1,4 @@
-import {phoneLayout} from './layout';
+import { phoneLayout } from './layout';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useItemMenu, type Arrange } from './DesktopMenu';
 import { openNote } from './Documents';
@@ -10,13 +10,16 @@ import './windows-desktop.css';
 const media = matchMedia('(pointer:coarse)');
 function subscribe(fn: () => void) {
   media.addEventListener('change', fn);
-  window.addEventListener('resize',fn);
-  return () => {media.removeEventListener('change', fn);window.removeEventListener('resize',fn)};
+  window.addEventListener('resize', fn);
+  return () => {
+    media.removeEventListener('change', fn);
+    window.removeEventListener('resize', fn);
+  };
 }
 export function useWide() {
-  return useSyncExternalStore(subscribe, () => !phoneLayout(innerWidth,innerHeight,media.matches));
+  return useSyncExternalStore(subscribe, () => !phoneLayout(innerWidth, innerHeight, media.matches));
 }
-type Shortcut = { id: AppId | 'github' | 'linkedin'; name: string };
+type Shortcut = { id: AppId | 'github' | 'linkedin' | 'projects'; name: string };
 const key = 'os.iconGrid';
 function restored(): Slots {
   try {
@@ -66,7 +69,7 @@ export function DesktopIcons({
   const kind = (id: string) =>
     ['github', 'linkedin'].includes(id)
       ? 'Web shortcut'
-      : ['pc', 'bin'].includes(id)
+      : ['pc', 'bin', 'projects'].includes(id)
         ? 'System folder'
         : 'Application';
   useLayoutEffect(() => {
@@ -171,7 +174,10 @@ export function DesktopIcons({
           ?.querySelector<HTMLButtonElement>('[data-shortcut="' + next + '"]')
           ?.focus({ preventScroll: true });
       }}
-      onContextMenuCapture={() => { gesture.current = null; setDelta(null); }}
+      onContextMenuCapture={() => {
+        gesture.current = null;
+        setDelta(null);
+      }}
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={finish}
@@ -224,7 +230,7 @@ export function DesktopIcons({
               launch(id);
             }}
           >
-            <Icon name={id} size={size} />
+            <Icon name={id === 'projects' ? 'code' : id} folder={id === 'projects'} size={size} />
             <span>{name}</span>
           </button>
         );

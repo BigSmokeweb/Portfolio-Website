@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import {
+  profile,
+  projectAt,
+  projectPath,
+  folderName,
+  resolveProject,
+  searchProjects,
+} from '../src/content.ts';
+test('every project has a distinct route, matching source and local preview when supplied', () => {
+  const ids = new Set();
+  for (const p of profile.projects) {
+    const path = projectPath(p);
+    assert(!ids.has(path));
+    ids.add(path);
+    assert.equal(projectAt(path), p);
+    assert.equal(folderName(path), p.name);
+    assert.equal(resolveProject(p.repo), p);
+    assert.equal(resolveProject(p.name), p);
+    assert.equal(p.github, profile.github + '/' + p.repo);
+    if (p.image) assert(existsSync(new URL('../public' + p.image, import.meta.url)));
+    if (p.url) assert.equal(new URL(p.url).protocol, 'https:');
+  }
+});
+test('project searches match multiple words and do not guess ambiguous results', () => {
+  assert.equal(resolveProject('  jOuRnI  ')?.repo, 'Experience-Platform');
+  assert.equal(searchProjects('Python Playwright')[0]?.name, 'AutoQA');
+  assert.equal(resolveProject('Python'), undefined);
+  assert.equal(resolveProject(''), undefined);
+  assert.deepEqual(searchProjects('zzzzzzzz'), []);
+});

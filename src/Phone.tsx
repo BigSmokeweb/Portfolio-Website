@@ -34,7 +34,7 @@ import AppContent from './Apps';
 import { FolderContent } from './Explorer';
 import { Documents, documents, openNote } from './Documents';
 import { Levels, useFeedback } from './DesktopFeedback';
-import { folderName, folders, type FolderId } from './content';
+import { projectPath, searchProjects, profile, folderName, folders, type FolderId } from './content';
 import { useOS, appNames, type AppId, type WindowState } from './store';
 import { swipe } from './layout';
 
@@ -115,7 +115,12 @@ function Files({ win }: { win: WindowState }) {
               <Documents />
             </>
           ) : (
-            <FolderContent path={path} query="" notify={os.notify} />
+            <FolderContent
+              path={path}
+              query=""
+              notify={os.notify}
+              navigate={(id) => os.open(win.id, id)}
+            />
           )}
         </>
       )}
@@ -197,6 +202,8 @@ export default function Phone({ onShutdown }: { onShutdown: () => void }) {
     );
   }
   const match = (s: string) => s.toLowerCase().includes(query.trim().toLowerCase());
+  const projectResults = query.trim() ? searchProjects(query) : [];
+  const github = !!profile.github && match('GitHub ' + profile.github);
   const results = all.filter((t) => match(t.label)),
     notes = files.filter((f) => !f.deleted && match(f.name));
   const cancelTap = useRef(false);
@@ -378,8 +385,28 @@ export default function Phone({ onShutdown }: { onShutdown: () => void }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                {!results.length && !notes.length && <p>No results</p>}
+                {!projectResults.length && !github && !results.length && !notes.length && (
+                  <p>No results</p>
+                )}
                 {results.map(tile)}
+                {github && (
+                  <button onClick={() => window.open(profile.github, '_blank', 'noopener,noreferrer')}>
+                    <Globe />
+                    GitHub
+                  </button>
+                )}
+                {projectResults.map((p) => (
+                  <button
+                    key={p.repo}
+                    onClick={() => {
+                      show(null);
+                      os.open('explorer', projectPath(p));
+                    }}
+                  >
+                    <FolderCode />
+                    {p.name}
+                  </button>
+                ))}
                 {notes.map((n) => (
                   <button
                     key={n.id}

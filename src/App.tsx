@@ -1,5 +1,5 @@
 import Phone from './Phone';
-import {useLongPress} from './useLongPress';
+import { useLongPress } from './useLongPress';
 import { rememberLaunch } from './window-motion';
 import { documents, openNote } from './Documents';
 import { useEffect, useRef, useState } from 'react';
@@ -29,18 +29,19 @@ import AppWindow from './Window';
 import AppContent from './Apps';
 import Icon, { OSMark } from './Icon';
 import { appNames, useOS, type AppId } from './store';
-import { folders, profile } from './content';
+import { folders, profile, projectPath, searchProjects } from './content';
 import './desktop-native.css';
 
 type Mode = 'running' | 'shutdown' | 'lock';
 type Panel = 'start' | 'search' | 'system' | 'calendar' | 'notices' | null;
 const pinned: AppId[] = ['explorer', 'browser', 'terminal', 'notes', 'calculator', 'settings'];
-const shortcuts: { id: AppId | 'github' | 'linkedin'; name: string }[] = [
+const shortcuts: { id: AppId | 'github' | 'linkedin' | 'projects'; name: string }[] = [
   { id: 'pc', name: 'This PC' },
   { id: 'explorer', name: 'File Explorer' },
   { id: 'bin', name: 'Recycle Bin' },
   { id: 'terminal', name: 'Terminal' },
   { id: 'notes', name: 'Notepad' },
+  { id: 'projects', name: 'Projects' },
   { id: 'github', name: 'GitHub' },
   { id: 'linkedin', name: 'LinkedIn' },
 ];
@@ -62,8 +63,10 @@ export default function App() {
           setMode('running');
         }}
       >
-        {!wide && mode==='running' ? <Phone onShutdown={shutdown}/> : mode!=='shutdown' && (
-          <Desktop onLock={() => setMode('lock')} onShutdown={shutdown} />
+        {!wide && mode === 'running' ? (
+          <Phone onShutdown={shutdown} />
+        ) : (
+          mode !== 'shutdown' && <Desktop onLock={() => setMode('lock')} onShutdown={shutdown} />
         )}
       </Entrance>
     </div>
@@ -74,7 +77,7 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
   const wide = useWide();
   const menus = useMenus();
   const host = useRef<HTMLElement>(null);
-  useLongPress(host,wide);
+  useLongPress(host, wide);
   const tasks = useTaskbarTools(wide);
   useWindowTransitions(host, wide);
   useFeedback(host, wide);
@@ -165,7 +168,7 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
     if (panel === 'search' || (wide && panel === 'start'))
       searchField.current?.focus({ preventScroll: true });
   }, [panel, wide]);
-  const launch = (id: AppId | 'github' | 'linkedin') => {
+  const launch = (id: AppId | 'github' | 'linkedin' | 'projects') => {
     if (id === 'github' || id === 'linkedin') {
       if (profile[id]) window.open(profile[id], '_blank', 'noopener,noreferrer');
       else
@@ -173,7 +176,8 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
           'Not connected yet',
           `The ${id === 'github' ? 'GitHub' : 'LinkedIn'} profile hasn't been added.`,
         );
-    } else open(id);
+    } else if (id === 'projects') open('explorer', 'projects');
+    else open(id);
     setPanel(null);
     setContext(null);
   };
@@ -199,6 +203,13 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
       : [];
   const folderResults = folders.filter((f) =>
     (f.name + ' ' + f.description).toLowerCase().includes(query.toLowerCase()),
+  );
+  const projectResults = query.trim() ? searchProjects(query) : [];
+  const webResults = shortcuts.filter(
+    (s) =>
+      (s.id === 'github' || s.id === 'linkedin') &&
+      profile[s.id] &&
+      (s.name + ' ' + profile[s.id]).toLowerCase().includes(query.trim().toLowerCase()),
   );
   const taskbarApps = [...pinned, ...windows.map((w) => w.id).filter((id) => !pinned.includes(id))];
   return (
@@ -384,6 +395,31 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
                     <ArrowRight size={14} />
                   </button>
                 ))}
+                {webResults.map((s) => (
+                  <button key={s.id} onClick={() => launch(s.id)}>
+                    <Icon name={s.id} size={25} />
+                    <span>{s.name}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
+                {projectResults.length > 0 && (
+                  <div className="section-label">
+                    Projects <span>{projectResults.length}</span>
+                  </div>
+                )}
+                {projectResults.map((p) => (
+                  <button
+                    key={p.repo}
+                    onClick={() => {
+                      open('explorer', projectPath(p));
+                      setPanel(null);
+                    }}
+                  >
+                    <Icon name="code" size={25} folder />
+                    <span>{p.name}</span>
+                    <ArrowRight size={14} />
+                  </button>
+                ))}
                 {noteResults.length > 0 && <div className="section-label">Documents</div>}
                 {noteResults.map((file) => (
                   <button
@@ -397,9 +433,13 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
                     {file.name}
                   </button>
                 ))}
-                {!noteResults.length && !appResults.length && !folderResults.length && (
-                  <p className="no-results">No matches. Try “projects” or “terminal”.</p>
-                )}
+                {!webResults.length &&
+                  !projectResults.length &&
+                  !noteResults.length &&
+                  !appResults.length &&
+                  !folderResults.length && (
+                    <p className="no-results">No matches. Try “projects” or “terminal”.</p>
+                  )}
               </div>
             ) : (
               <>
@@ -519,6 +559,8 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
                 open: () => open('explorer'),
                 hideProperties: true,
                 actions: {
+                  Projects: () => launch('projects'),
+                  GitHub: () => launch('github'),
                   Terminal: () => open('terminal'),
                   Settings: () => open('settings'),
                   'Lock screen': onLock,
@@ -555,7 +597,8 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
                 <button
                   data-task={id}
                   onPointerEnter={(e) => {
-                    if (e.pointerType!=='touch' && wide && w && !panel) tasks.show(e.currentTarget, id, false);
+                    if (e.pointerType !== 'touch' && wide && w && !panel)
+                      tasks.show(e.currentTarget, id, false);
                   }}
                   onPointerLeave={wide ? tasks.leave : undefined}
                   onContextMenu={(e) => {

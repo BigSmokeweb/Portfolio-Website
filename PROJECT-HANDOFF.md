@@ -51,7 +51,7 @@ The photograph, camera, and desktop need to line up at every scroll position. Th
 | --- | --- |
 | This PC and File Explorer | Virtual drives, eight portfolio folders, back/forward/up, breadcrumbs, folder search, name sorting, grid/list view, and New note |
 | Terminal | Simulated commands including `help`, `ls`, `cd projects`, `about`, `projects`, `skills`, `resume`, `contact`, `open notes`, `theme blue`, and `clear`. Commands never run on the visitor’s computer. |
-| Notepad | At desktop width, creates, saves, renames and downloads multiple local text files. Smaller layouts retain the original single note. |
+| Notepad | Creates, saves, renames and downloads multiple local text files on all layouts. |
 | Calculator | Parses arithmetic expressions without evaluating JavaScript |
 | Browser | Searches portfolio folders and opens external web addresses in a separate browser tab |
 | Settings | Wallpaper choices, reduced motion, optional startup audio, lock, and shutdown |
@@ -61,9 +61,9 @@ Zustand stores one window per app ID. Reopening an app focuses or restores it. F
 
 ### Content Milind still needs to supply
 
-Edit `src/content.ts`. The eight folders are **About Me, Projects, Skills, Resume, Certificates, Education, Achievements, and Contact**. The name and monitor headings are configured. Portfolio OS itself is the only project listed. The bio, email, GitHub and LinkedIn profile URLs, resume link, skills, education, certificates, and achievements are unconfigured. Preserve the empty states until real content is available.
+Edit `src/content.ts`. The eight folders are **About Me, Projects, Skills, Resume, Certificates, Education, Achievements, and Contact**. The name and monitor headings are configured. The GitHub profile and 15 public projects are configured. The bio, email, LinkedIn, resume, skills, education, certificates and achievements remain unconfigured. Preserve the empty states until real content is available.
 
-Each project takes a name, description, and array of technologies. Optional fields are `url`, `github`, and `image`. Place a resume at `public/resume.pdf` and set the profile’s resume field to `/resume.pdf` when available. Files under `public/` will be publicly accessible in a deployed build.
+Each project uses its repository name as a stable ID. Source links derive from the configured GitHub profile. Keep preview images under public/projects and add a url only for a verified demo. Projects.tsx renders the list and detail pages. Search by name, repository or technology, or try `project Journi` in Terminal. Place a resume at `public/resume.pdf` and set the profile’s resume field to `/resume.pdf` when available. Files under `public/` will be publicly accessible in a deployed build.
 
 ## Responsive behavior
 

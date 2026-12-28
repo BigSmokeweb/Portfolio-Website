@@ -1,3 +1,4 @@
+import { Projects, ProjectDetail } from './Projects';
 import { Documents, openNote, documents } from './Documents';
 import { useEffect, useState, useRef } from 'react';
 import {
@@ -18,7 +19,7 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { folders, folderName, profile, type FolderId } from './content';
+import { folders, folderName, profile, projectAt, searchProjects, type FolderId } from './content';
 import { useOS, type WindowState } from './store';
 import { useItemMenu } from './DesktopMenu';
 import { useWide } from './DesktopIcons';
@@ -47,13 +48,17 @@ export default function Explorer({ win }: { win: WindowState }) {
   };
   useEffect(() => {
     if (win.folder) {
-      setHistory([win.folder]);
-      setIndex(0);
+      const detail = projectAt(win.folder);
+      setHistory(detail ? ['projects', win.folder] : [win.folder]);
+      setIndex(detail ? 1 : 0);
       setQuery('');
     }
   }, [win.folder, win.navigation]); // External shortcuts start a fresh navigation history.
-  const parent =
-    path === 'pc' || path === 'home'
+  const project = projectAt(path);
+  const projectCount = query.trim() ? searchProjects(query).length : 0;
+  const parent = project
+    ? 'projects'
+    : path === 'pc' || path === 'home'
       ? 'home'
       : path === 'portfolio' || path === 'documents'
         ? 'pc'
@@ -82,6 +87,25 @@ export default function Explorer({ win }: { win: WindowState }) {
   }
   function keys(e: React.KeyboardEvent<HTMLDivElement>) {
     if (!wide || (e.target as Element).closest('input,textarea,.doc-list')) return;
+    const row = (e.target as Element).closest('.work-row');
+    if ((row || !grid.current) && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+      const rows = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.work-row'));
+      if (rows.length) {
+        e.preventDefault();
+        const current = rows.indexOf(row as HTMLButtonElement);
+        const index = Math.max(0, Math.min(rows.length - 1, current + (e.key === 'ArrowDown' ? 1 : -1)));
+        const button = rows[index];
+        button.focus({ preventScroll: true });
+        const pane = button.closest<HTMLElement>('.explorer-content')!;
+        const visible = pane.getBoundingClientRect(),
+          item = button.getBoundingClientRect();
+        pane.scrollTop +=
+          ((Math.max(0, item.bottom - visible.bottom) + Math.min(0, item.top - visible.top)) *
+            pane.offsetHeight) /
+          visible.height;
+        return;
+      }
+    }
     if (!grid.current) {
       if (path === 'documents' && e.key.startsWith('Arrow')) {
         e.preventDefault();
@@ -272,7 +296,7 @@ export default function Explorer({ win }: { win: WindowState }) {
             .filter((f) => ['about', 'projects', 'skills', 'resume', 'contact'].includes(f.id))
             .map((f) => (
               <button
-                className={path === f.id ? 'selected' : ''}
+                className={path === f.id || (project && f.id === 'projects') ? 'selected' : ''}
                 key={f.id}
                 onContextMenu={(e) =>
                   menu?.(e, {
@@ -397,7 +421,7 @@ export default function Explorer({ win }: { win: WindowState }) {
               )}
               <div className="section-label">
                 <ChevronDown size={15} />
-                {query ? 'Search results' : 'Folders'} <span>({folderItems.length})</span>
+                {query ? 'Search results' : 'Folders'} <span>({folderItems.length + projectCount})</span>
               </div>
               {folderItems.length ? (
                 <div
@@ -444,23 +468,34 @@ export default function Explorer({ win }: { win: WindowState }) {
                     </button>
                   ))}
                 </div>
-              ) : query && matchingNotes ? null : (
+              ) : query && (matchingNotes || projectCount > 0) ? null : (
                 <Empty
                   title="Nothing matches that search."
                   text="Try another folder name."
                   icon="folder"
                 />
               )}
-              {wide && (path === 'home' || query) && <Documents query={query} sorted={sorted} />}
+              {projectCount > 0 && <Projects query={query} navigate={navigate} sorted={sorted} />}
+              {wide && (query ? matchingNotes : path === 'home') && (
+                <Documents query={query} sorted={sorted} />
+              )}
             </>
           ) : (
-            <FolderContent path={path} query={query} notify={notify} />
+            <FolderContent
+              path={path}
+              query={query}
+              notify={notify}
+              navigate={navigate}
+              sorted={sorted}
+            />
           )}
         </div>
       </div>
       <footer className="explorer-status">
         <span>
-          {isRoot ? `${folderItems.length} folders` : `${folderName(path)}`}
+          {isRoot
+            ? `${folderItems.length} folders${projectCount ? ` · ${projectCount} projects` : ''}`
+            : `${folderName(path)}`}
           {wide && isRoot && <span aria-live="polite">　·　{selected.length} selected</span>}
         </span>
         <span>
@@ -483,12 +518,23 @@ export function FolderContent({
   path,
   query,
   notify,
+  navigate,
+  sorted,
 }: {
+  navigate: (id: FolderId) => void;
+  sorted?: boolean;
   path: FolderId;
   query: string;
   notify: (title: string, message: string) => void;
 }) {
   const menu = useItemMenu();
+  const project = projectAt(path);
+  if (project)
+    return query ? (
+      <Projects query={query} navigate={navigate} sorted={sorted} />
+    ) : (
+      <ProjectDetail project={project} navigate={navigate} />
+    );
   const f = folders.find((f) => f.id === path)!;
   const matches = (v: string) => v.toLowerCase().includes(query.toLowerCase());
   return (
@@ -539,58 +585,7 @@ export function FolderContent({
           </div>
         </>
       )}
-      {path === 'projects' && (
-        <div className="project-list">
-          {profile.projects
-            .filter((p) => matches(p.name + ' ' + p.description + ' ' + p.technologies.join(' ')))
-            .map((p, i) => (
-              <article
-                className="project-card"
-                onContextMenu={(e) =>
-                  menu?.(e, {
-                    name: p.name,
-                    kind: 'Project',
-                    location: f.name,
-                    description: p.description,
-                    open: () => {
-                      const url = p.url || p.github || p.image;
-                      if (url) window.open(url, '_blank', 'noopener,noreferrer');
-                      else notify(p.name, p.description);
-                    },
-                  })
-                }
-                key={p.name}
-              >
-                {p.image && <img src={p.image} alt={`${p.name} preview`} />}
-                <div className="project-card-copy">
-                  <span className="project-number">
-                    {String(i + 1).padStart(2, '0')} / SELECTED WORK
-                  </span>
-                  <h3>{p.name}</h3>
-                  <p>{p.description}</p>
-                  <div className="tech-tags">
-                    {p.technologies.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </div>
-                  {p.url && (
-                    <a target="_blank" rel="noreferrer" href={p.url}>
-                      Visit project <ExternalLink size={13} />
-                    </a>
-                  )}
-                  {p.github && (
-                    <a target="_blank" rel="noreferrer" href={p.github}>
-                      Source code <ExternalLink size={13} />
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          {!profile.projects.some((p) =>
-            matches(p.name + ' ' + p.description + ' ' + p.technologies.join(' ')),
-          ) && <Empty title="No projects found" text="Try another search." icon="code" />}
-        </div>
-      )}
+      {path === 'projects' && <Projects query={query} navigate={navigate} sorted={sorted} />}
       {path === 'skills' &&
         (profile.skills.length ? (
           <div className="skill-list">

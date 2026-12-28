@@ -185,6 +185,12 @@ export function useTaskbarTools(wide: boolean) {
               <Icon name={popup.id} size={19} />
               {win?.minimized ? 'Restore' : win ? 'Switch to' : 'Open'} {appNames[popup.id]}
             </button>
+            {(popup.id === 'explorer' || popup.id === 'pc') && (
+              <>
+                <button onClick={action((id) => os.open(id, 'projects'))}>Projects</button>
+                <button onClick={action((id) => os.open(id, 'contact'))}>Contact</button>
+              </>
+            )}
             {win && !win.minimized && <button onClick={action(os.minimize)}>Minimize</button>}
             {win && <button onClick={action(os.close)}>Close window</button>}
           </>
