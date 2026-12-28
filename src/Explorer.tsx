@@ -479,7 +479,7 @@ export default function Explorer({ win }: { win: WindowState }) {
   );
 }
 
-function FolderContent({
+export function FolderContent({
   path,
   query,
   notify,

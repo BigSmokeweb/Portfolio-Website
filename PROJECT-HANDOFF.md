@@ -14,7 +14,7 @@ The starting visual reference was [CSI SIES GST](https://csi.siesgst.ac.in/), sp
 2. **Enter the monitor.** The screen reads **PORTFOLIO**, with **MILIND PORTFOLIO** underneath in locally hosted Orbitron. Scroll, click the screen, tap the arrow, or use the physical power control. The power control includes a boot sequence and an optional startup sound. Ordinary entry goes directly to the desktop.
 3. **Explore during the zoom.** The desktop fades in over the first 12% of the scroll. As soon as it starts appearing, its controls accept input. A single click or tap opens a shortcut or folder. Clicking blank wallpaper can finish the zoom. An icon click should open its app in place. Scrolling backward retraces the camera path.
 4. **Browse the portfolio.** Open This PC, then Portfolio (D:), then Projects. Alternatively, search from Start or enter `projects` in Terminal. These paths lead to the same portfolio data. System (C:) opens Settings.
-5. **Manage windows.** Drag by the title bar, resize from any edge on desktop or the lower-right corner on laptop, double-click the title bar to maximize or restore, or use the window buttons. The taskbar switches and minimizes apps. Mobile apps fill the space above the taskbar.
+5. **Manage windows.** Drag by the title bar, resize from any edge on desktop or laptop, double-click the title bar to maximize or restore, or use the window buttons. The taskbar switches and minimizes apps. Phone apps fill the space between the status bar and bottom navigation.
 6. **Lock or shut down.** Lock opens a simulated sign-in screen. Guest entry or any demo password returns to the session. Shut down from Start, Settings, or a visible device power control. The current view pauses for a spinner and “Shutting down,” fades to black, pulls back from the current zoom, and reveals the original title. Shutdown clears open windows. Saved notes and preferences remain.
 
 ## How the code fits together
@@ -71,7 +71,7 @@ Each project takes a name, description, and array of technologies. Optional fiel
 | --- | --- | --- |
 | 1200 px and up | Original desk photo | Floating windows, shortcuts, taskbar |
 | 760–1199 px | CSS laptop | Floating windows with compact layouts as space decreases |
-| Below 760 px | CSS phone | Touch-friendly shortcut grid, full-width apps, horizontally scrollable taskbar |
+| Below 760 px | CSS phone | Swipe-to-unlock, paged home, dock, full-screen apps and app switcher |
 
 The entrance responds to viewport width, including rotation. The app body also uses CSS container queries so a narrow Explorer window can simplify its sidebar and toolbar even on a wide desktop. Check both viewport size and window size when diagnosing layout issues.
 
@@ -96,7 +96,11 @@ The build type-checks the project and produces static files in `dist/`. Preview 
 
 **Version status.** The earlier working tree was pushed as commit 7365d5b on [main](https://github.com/BigSmokeweb/Portfolio-Website). The following desktop features were developed after that snapshot.
 
-## Desktop additions at 1200 px and above
+## Desktop and laptop features from 760 px
+
+Touch-first landscape screens up to 1000 px wide and 500 px tall keep the phone interface on rotation. See src/layout.ts. On tablets, press and hold for half a second for context menus. Move before the hold completes to drag.
+
+Phone.tsx shares the OS and document stores. Swipe or tap to unlock. Use the page dots or swipe across Home. Pull down from the status bar for quick controls, or from the home grid for search. The bottom buttons open the switcher, Home and search. Swipe up from that row to go home.
 
 - Drag one icon or a selection to rearrange. Drag a rectangle on empty wallpaper or Ctrl-click for multiple icons. Grid cells are stored in `os.iconGrid`. Right-click the background for View, Sort by or Refresh. Item menus provide Open and Properties.
 - In Explorer, click to open or use arrows to select and Enter to open. Ctrl-click toggles, Shift extends, Ctrl+A selects all. Details shows Name, Type and Description. The status bar reports the selected count.
@@ -123,7 +127,7 @@ The build type-checks the project and produces static files in `dist/`. Preview 
 
 ## Windows desktop revision
 
-At 1200 px and above, use Notepad → New to create a text file. Changes autosave. Ctrl+S saves explicitly. Use Explorer → Documents to browse, search or download notes. Select a file with arrows, then use F2 or Delete. Restore it from Recycle Bin. The original note seeds Welcome.txt when the document store is first created. Smaller layouts keep their independent original note. The desktop document store lives in os.documents.v1. Deleted files remain local until restored or browser storage is cleared.
+On all devices, use Notepad (Notes on phones) → New to create a text file. Changes autosave. Ctrl+S saves explicitly. Use Explorer → Documents to browse, search or download notes. Select a file with arrows, then use F2 or Delete. Restore it from Recycle Bin. The original note seeds Welcome.txt when the document store is first created. The shared document store lives in os.documents.v1. Deleted files remain local until restored or browser storage is cleared.
 
 The virtual desktop has a full-width taskbar, custom vector artwork, keyboard navigation, context commands and launch motion. Quick settings controls desktop brightness and app cue volume via os.brightness and os.volume. Sound must be enabled. The entrance uses its existing power sound. The sliders never change device settings. No files are uploaded.
 

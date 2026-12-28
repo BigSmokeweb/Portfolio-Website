@@ -45,7 +45,7 @@ export function useFeedback(host: React.RefObject<HTMLElement | null>, wide: boo
         cancelAnimationFrame(frame);
         const id = now.active;
         const ready = () => {
-          const target = root.querySelector('.app-window.app-' + id);
+          const target = root.querySelector('.app-window.app-' + id + ', .phone-app.app-' + id);
           if (!target && useOS.getState().windows.some((w) => w.id === id)) {
             frame = requestAnimationFrame(ready);
             return;

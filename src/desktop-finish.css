@@ -1,4 +1,4 @@
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop {
     --chrome: rgba(34, 34, 44, 0.81);
     --active: #b9adff;
@@ -319,7 +319,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop::after {
     content: '';
     position: absolute;
@@ -379,7 +379,7 @@
     border-radius: 4px;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .app-window {
     animation: none;
   }
@@ -443,7 +443,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .desktop-context button svg:only-child {
     margin-left: 0;
   }

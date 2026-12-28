@@ -1,3 +1,5 @@
+import Phone from './Phone';
+import {useLongPress} from './useLongPress';
 import { rememberLaunch } from './window-motion';
 import { documents, openNote } from './Documents';
 import { useEffect, useRef, useState } from 'react';
@@ -60,7 +62,7 @@ export default function App() {
           setMode('running');
         }}
       >
-        {(mode === 'running' || (wide && mode === 'lock')) && (
+        {!wide && mode==='running' ? <Phone onShutdown={shutdown}/> : mode!=='shutdown' && (
           <Desktop onLock={() => setMode('lock')} onShutdown={shutdown} />
         )}
       </Entrance>
@@ -72,6 +74,7 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
   const wide = useWide();
   const menus = useMenus();
   const host = useRef<HTMLElement>(null);
+  useLongPress(host,wide);
   const tasks = useTaskbarTools(wide);
   useWindowTransitions(host, wide);
   useFeedback(host, wide);
@@ -552,7 +555,7 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
                 <button
                   data-task={id}
                   onPointerEnter={(e) => {
-                    if (wide && w && !panel) tasks.show(e.currentTarget, id, false);
+                    if (e.pointerType!=='touch' && wide && w && !panel) tasks.show(e.currentTarget, id, false);
                   }}
                   onPointerLeave={wide ? tasks.leave : undefined}
                   onContextMenu={(e) => {

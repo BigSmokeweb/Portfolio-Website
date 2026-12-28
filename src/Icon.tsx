@@ -1,6 +1,6 @@
 import {DeskGlyph} from './DeskArtwork';
 import {useSyncExternalStore} from 'react';
-const large=matchMedia('(min-width:1200px)');
+const large=matchMedia('(min-width:760px)');
 function watch(fn:()=>void){large.addEventListener('change',fn);return()=>large.removeEventListener('change',fn)}
 import { Monitor, Folder, Trash2, Terminal, FileText, Settings, Calculator, Globe, Github, Linkedin, UserRound, Code2, ChartNoAxesColumnIncreasing, Award, GraduationCap, Sparkles, Mail, File, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';

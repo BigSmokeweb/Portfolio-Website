@@ -1,4 +1,4 @@
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .icon-field {
     display: block;
     right: 8px;
@@ -23,7 +23,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .win-menu,
   .desktop .item-properties {
     position: absolute;
@@ -68,7 +68,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop-preview:has(.icon-field),
   .desktop:has(.icon-field) {
     overflow: clip;
@@ -76,7 +76,7 @@
   }
 }
 
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .folder-grid .folder-item[aria-pressed='true'] {
     background: #518cca55;
     border-color: #a6d3ff66;
@@ -130,7 +130,7 @@
     }
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .window-copy {
     position: absolute;
     display: flex;
@@ -185,7 +185,7 @@
     background-color: #ffffff12;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .edge {
     position: absolute;
     z-index: 5;
@@ -239,7 +239,7 @@
     border-radius: 9px;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop.app-loading,
   .desktop.app-loading * {
     cursor: progress !important;
@@ -308,7 +308,7 @@
     padding: 40px 10px;
   }
 }
-@media (min-width: 1200px) {
+@media (min-width: 760px) {
   .desktop .app-window:focus {
     outline: none;
   }

@@ -1,0 +1,207 @@
+@media (min-width: 760px) and (max-width: 1199px) {
+  .desktop .taskbar {
+    padding-inline: 8px 238px;
+    justify-content: center;
+    gap: 3px;
+  }
+  .desktop .taskbar .taskbar-search {
+    width: 44px;
+    min-width: 44px !important;
+    justify-content: center;
+    margin: 0;
+    padding: 0 !important;
+  }
+  .desktop .taskbar-search > span {
+    display: none;
+  }
+  .desktop .taskbar .taskbar-app,
+  .desktop .taskbar .taskbar-start {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+  }
+  .desktop .taskbar .taskbar-apps {
+    gap: 2px;
+  }
+  .desktop .taskbar .taskbar-app > .app-icon {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .desktop .taskbar .taskbar-clock {
+    right: 55px;
+  }
+  .desktop .taskbar .system-tray {
+    right: 146px;
+  }
+  .desktop .taskbar .notification-button {
+    min-width: 44px;
+  }
+  .desktop .breadcrumbs > button:only-child > span {
+    display: inline;
+  }
+  .desktop .explorer-address {
+    padding: 8px;
+    gap: 6px;
+  }
+  .desktop .explorer-content {
+    padding: 16px;
+  }
+  .desktop .explorer-toolbar {
+    padding-inline: 8px;
+  }
+  .desktop .desktop-context > button {
+    min-height: 38px;
+  }
+  .desktop .desktop-shortcut,
+  .desktop .taskbar,
+  .desktop .window-titlebar,
+  .desktop .folder-item,
+  .desktop .doc-row,
+  .desktop .os-panel {
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+  }
+  .desktop .os-panel input,
+  .desktop textarea {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .desktop .drive-card {
+    padding: 8px 5px;
+    gap: 9px;
+  }
+  .desktop .folder-grid:not(.details-view, .list-view) {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+  .desktop .explorer-sidebar {
+    width: 145px;
+  }
+  .desktop .explorer-status {
+    padding-inline: 10px;
+  }
+  .desktop .explorer-status > span:last-child {
+    display: none;
+  }
+  .desktop .terminal-suggestions {
+    overflow-x: auto;
+  }
+  .desktop .terminal-prompt {
+    flex-wrap: wrap;
+  }
+  .desktop .browser-favorites {
+    flex-wrap: wrap;
+  }
+  .desktop .os-panel {
+    overscroll-behavior: contain;
+  }
+  .desktop .system-panel,
+  .desktop .calendar-panel {
+    overflow: auto;
+  }
+  @container app (max-width:740px) {
+    .desktop .explorer-sidebar {
+      width: 54px;
+      align-items: center;
+      padding: 8px 4px;
+    }
+    .desktop .explorer-sidebar > button {
+      width: 42px;
+      min-height: 42px;
+      font-size: 0;
+      gap: 0;
+      justify-content: center;
+      padding: 6px;
+    }
+    .desktop .explorer-sidebar .sidebar-label {
+      display: none;
+    }
+    .desktop .explorer-content {
+      padding: 12px;
+    }
+    .desktop .drive-card small {
+      white-space: normal;
+    }
+  }
+  @container app (max-width:500px) {
+    .desktop .explorer-toolbar .explorer-commands button {
+      gap: 5px;
+      padding-inline: 5px;
+    }
+    .desktop .explorer-content {
+      padding: 10px;
+    }
+    .desktop .folder-item {
+      padding: 10px 3px;
+    }
+    .desktop .folder-item strong {
+      font-size: 12px;
+    }
+    .desktop .explorer-status {
+      font-size: 11px;
+    }
+    .desktop .settings-app {
+      padding: 14px;
+    }
+    .desktop .about-shortcuts,
+    .desktop .session-actions {
+      flex-direction: column;
+    }
+    .desktop .details-view .folder-item,
+    .desktop .details-view .details-heading {
+      grid-template-columns: 23px minmax(86px, 1fr) 72px;
+      padding-inline: 3px;
+      gap: 4px;
+    }
+    .desktop .folder-grid.details-view {
+      min-width: 0;
+    }
+    .desktop .details-view .folder-item small,
+    .desktop .details-heading > span:last-child {
+      display: none;
+    }
+  }
+}
+@media (min-width: 760px) and (max-width: 1199px) and (pointer: coarse) {
+  .desktop .window-titlebar {
+    height: 48px;
+  }
+  .desktop .window-controls button,
+  .desktop .win-menu button,
+  .desktop .task-popup.desktop-context button {
+    min-height: 44px;
+  }
+  .desktop .edge-w,
+  .desktop .edge-e {
+    width: 9px;
+  }
+  .desktop .edge-n,
+  .desktop .edge-s {
+    height: 8px;
+  }
+  .desktop :is(.edge-se, .edge-ne, .edge-nw, .edge-sw) {
+    width: 16px;
+    height: 16px;
+  }
+  .desktop .explorer-toolbar .view-controls button,
+  .desktop .navigation-buttons button {
+    min-width: 38px;
+    height: 38px;
+  }
+  .desktop .doc-list button,
+  .desktop .file-editor button {
+    min-height: 42px;
+  }
+  .desktop .launcher-search input,
+  .desktop .explorer-search input {
+    font-size: 16px;
+  }
+  .desktop .taskbar-apps {
+    overscroll-behavior-x: contain;
+  }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .desktop .taskbar {
+    padding-inline: 8px;
+  }
+}

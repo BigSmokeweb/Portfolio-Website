@@ -116,7 +116,7 @@ export const useOS = create<OSStore>((set, get) => ({
         };
       const width = Math.min(
         id === 'calculator' ? 360 : id === 'terminal' ? 650 : id === 'notes' ? 600 : 940,
-        window.innerWidth - 40,
+        window.innerWidth - (window.innerWidth>=760&&window.innerWidth<1200?64:40),
       );
       const height = Math.min(
         id === 'calculator'
@@ -189,7 +189,6 @@ export const useOS = create<OSStore>((set, get) => ({
   notify: (title, message) =>
     set((s) => {
       const toast = { id: Math.max(Date.now(), (s.notices[0]?.id ?? 0) + 1), title, message };
-      if (window.innerWidth < 1200) return { toast };
       const notices = [toast, ...s.notices].slice(0, 50);
       return { toast, notices, unread: Math.min(s.unread + 1, notices.length) };
     }),

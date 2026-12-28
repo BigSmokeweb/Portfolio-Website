@@ -1,3 +1,4 @@
+import {phoneLayout} from './layout';
 import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useItemMenu, type Arrange } from './DesktopMenu';
 import { openNote } from './Documents';
@@ -6,13 +7,14 @@ import { save, type AppId } from './store';
 import { coordinates, neighbor, moveIcons, place, type Point, type Slots } from './desktop-grid';
 import './windows-desktop.css';
 
-const media = matchMedia('(min-width:1200px)');
+const media = matchMedia('(pointer:coarse)');
 function subscribe(fn: () => void) {
   media.addEventListener('change', fn);
-  return () => media.removeEventListener('change', fn);
+  window.addEventListener('resize',fn);
+  return () => {media.removeEventListener('change', fn);window.removeEventListener('resize',fn)};
 }
 export function useWide() {
-  return useSyncExternalStore(subscribe, () => media.matches);
+  return useSyncExternalStore(subscribe, () => !phoneLayout(innerWidth,innerHeight,media.matches));
 }
 type Shortcut = { id: AppId | 'github' | 'linkedin'; name: string };
 const key = 'os.iconGrid';
@@ -169,6 +171,7 @@ export function DesktopIcons({
           ?.querySelector<HTMLButtonElement>('[data-shortcut="' + next + '"]')
           ?.focus({ preventScroll: true });
       }}
+      onContextMenuCapture={() => { gesture.current = null; setDelta(null); }}
       onPointerDown={start}
       onPointerMove={move}
       onPointerUp={finish}

@@ -1,3 +1,6 @@
+import {useWide} from './DesktopIcons';
+import {createContext} from 'react';
+export const EnterScreen=createContext(()=>{});
 import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, BatteryFull, Power, Wifi } from 'lucide-react';
 import gsap from 'gsap';
@@ -14,7 +17,7 @@ export default function Entrance({onEnter,onReset,onShutdown,children,locked=fal
   const [phase,setPhase] = useState<Phase>('off');
   const [password,setPassword] = useState('');
   const [size,setSize] = useState({width:window.innerWidth,height:window.innerHeight});
-  const device = size.width < 760 ? 'phone' : size.width < 1200 ? 'laptop' : 'desktop';
+  const device = !useWide() ? 'phone' : size.width < 1200 ? 'laptop' : 'desktop';
   const [live,setLive]=useState(false);
   const preview = useRef<HTMLDivElement>(null);
   const camera = useRef<HTMLDivElement>(null);
@@ -76,7 +79,7 @@ export default function Entrance({onEnter,onReset,onShutdown,children,locked=fal
       onClick={event=>{
         if((event.target as HTMLElement).matches('.desktop,.mobile-clock,.desktop-shortcuts'))goToScreen();
       }}>
-      {children}
+      <EnterScreen.Provider value={enterScreen}>{children}</EnterScreen.Provider>
       {shuttingDown && <div className="shutdown-message"><span/>Shutting down</div>}
     </div>
     {phase==='boot' && <div className="boot-caption">STARTING YOUR SPACE<span>Just a moment.</span></div>}

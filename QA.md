@@ -74,3 +74,11 @@ All stages passed npm test and npm run build. Browser tests used isolated Chrome
 | Motion | 31 | Launch keyframes, lock and unlock, hover preview, notification centre and reduced motion | desktop-5.png |
 
 No real device settings are changed. Physical audio, screen reader behavior, browser storage eviction and browsers other than Chrome were not tested.
+
+## Responsive device checks
+
+Use a fresh browser context with touch emulation. On 768 × 1024 and 1024 × 768, enter the laptop, hold This PC for 500 ms and release. Confirm a menu appears without launching. Tap to open, drag the title to the left edge, resize from the right, right-click a folder and try Details, Arrow Down and Enter. Hover the running taskbar button with a mouse.
+
+At 390 × 844 and touch-first 844 × 390, unlock by swiping up or tapping. Check both home pages, the dock, all six apps and the bottom navigation. Swipe up on the bottom row to return home, pull down on the status bar for controls and search for a project. Verify switching back to a note preserves edits. Delete, restore and search for a note. Rotate with Calculator open and Reduce motion enabled. Check full screen bounds and the displayed number. Shut down and verify the entrance returns at scroll position zero. A mouse-only 844 × 390 viewport should still enter the laptop.
+
+Chrome emulation does not verify physical safe areas, native keyboard resizing, OS gesture interception, Safari audio or hardware touch behavior.

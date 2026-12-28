@@ -28,9 +28,12 @@ export function useScreenScroll({camera,screen,preview,container,locked,reduced,
     if(!preview.current||!camera.current||!screen.current||!container.current)return;
     const layer=preview.current;
     const element=camera.current;
-    gsap.set(element,{scale:1,x:0,y:0});
-    const rect:Rect=screen.current.getBoundingClientRect();
-    const distance=travel();
+    const measure=()=>{
+      gsap.set(element,{scale:1,x:0,y:0,lazy:false});
+      return screen.current!.getBoundingClientRect();
+    };
+    let rect:Rect=measure();
+    let distance=travel();
     const paint=(p:number)=>{
       const zoom=reduced ? (p===1?1:0) : p;
       gsap.set(element,screenCamera(rect,viewport,zoom));
@@ -42,11 +45,25 @@ export function useScreenScroll({camera,screen,preview,container,locked,reduced,
         callbacks.current.onLive(live.current);
       }
     };
-    paint(progress.current);
+    // Dynamic viewport units can settle after the resize event on rotation.
+    const refresh=()=>{
+      if(!screen.current||innerWidth!==viewport.width||innerHeight!==viewport.height)return;
+      distance=travel();
+      if(progress.current===1&&!shuttingDown)window.scrollTo(0,distance);
+      rect=measure();
+      paint(progress.current);
+    };
+    const sizeObserver=new ResizeObserver(refresh);
+    sizeObserver.observe(container.current);
+    sizeObserver.observe(screen.current);
+    refresh();
     let last=progress.current;
     let previous=performance.now();
     const tick=()=>{
+      // Ignore resize frames until React has measured the new device screen.
+      if(innerWidth!==viewport.width||innerHeight!==viewport.height)return;
       if(!shuttingDown&&!locked){
+        if(distance!==travel())refresh();
         const target=scrollY>=distance-1 ? 1 : Math.max(0,scrollY/distance);
         const now=performance.now();
         const delta=Math.min(64,now-previous);previous=now;
@@ -62,6 +79,7 @@ export function useScreenScroll({camera,screen,preview,container,locked,reduced,
     window.addEventListener('pointerdown',interrupt,{passive:true});
     gsap.ticker.add(tick);
     return()=>{
+      sizeObserver.disconnect();
       gsap.ticker.remove(tick);
       window.removeEventListener('wheel',interrupt);
       window.removeEventListener('pointerdown',interrupt);
