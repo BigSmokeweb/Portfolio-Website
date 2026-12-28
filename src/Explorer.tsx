@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, Clock3, Download, ExternalLink, Grid2X2, HardDrive, Home, List, Search, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, ChevronRight, ChevronDown, Plus, ArrowDownAZ, Download, ExternalLink, Grid2X2, HardDrive, Home, List, Search, X } from 'lucide-react';
 import { folders, folderName, profile, type FolderId } from './content';
 import { useOS, type WindowState } from './store';
 import Icon from './Icon';
@@ -9,26 +9,27 @@ export default function Explorer({win}:{win:WindowState}) {
   const [index,setIndex]=useState(0);
   const [query,setQuery]=useState('');
   const [list,setList]=useState(false);
+  const [sorted,setSorted]=useState(false);
   const path=history[index];
   const navigate=(id:FolderId)=>{setHistory(h=>[...h.slice(0,index+1),id]);setIndex(i=>i+1);setQuery('');};
   useEffect(()=>{if(win.folder){setHistory([win.folder]);setIndex(0);setQuery('');}},[win.folder,win.navigation]); // External shortcuts start a fresh navigation history.
   const parent=path==='pc'||path==='home'?'home':path==='portfolio'?'pc':'portfolio';
   const folderItems=folders.filter(f=>(f.name+' '+f.description).toLowerCase().includes(query.toLowerCase()));
+  if(sorted)folderItems.sort((a,b)=>a.name.localeCompare(b.name));
   const isRoot=['pc','home','portfolio'].includes(path);
   const notify=useOS(s=>s.notify);
   return <div className="explorer">
     <div className="explorer-address"><div className="navigation-buttons"><button aria-label="Go back" disabled={index===0} onClick={()=>{setIndex(i=>i-1);setQuery('');}}><ArrowLeft size={17}/></button><button aria-label="Go forward" disabled={index===history.length-1} onClick={()=>{setIndex(i=>i+1);setQuery('');}}><ArrowRight size={17}/></button><button aria-label="Go to parent folder" disabled={path==='home'} onClick={()=>navigate(parent)}><ArrowUp size={17}/></button></div><nav className="breadcrumbs" aria-label="Folder path"><button aria-label="This PC" onClick={()=>navigate('pc')}><Icon name="pc" size={18}/><span>This PC</span></button>{path!=='pc'&&path!=='home'&&<><ChevronRight size={13}/><button onClick={()=>navigate('portfolio')}>Portfolio (D:)</button></>}{!isRoot&&<><ChevronRight size={13}/><span>{folderName(path)}</span></>}</nav><label className="explorer-search"><Search size={15}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={`Search ${folderName(path)}`} aria-label={`Search ${folderName(path)}`}/>{query&&<button aria-label="Clear search" onClick={()=>setQuery('')}><X size={12}/></button>}</label></div>
-    <div className="explorer-toolbar"><span><span className="status-dot"/> PERSONAL WORKSPACE</span><div><button className={!list?'selected':''} onClick={()=>setList(false)} aria-label="Grid view"><Grid2X2 size={15}/></button><button className={list?'selected':''} onClick={()=>setList(true)} aria-label="List view"><List size={17}/></button></div></div>
+    <div className="explorer-toolbar"><div className="explorer-commands"><button onClick={()=>useOS.getState().open('notes')} title="Create a note"><Plus size={17}/><span>New note</span></button><span className="command-divider"/><button onClick={()=>setSorted(s=>!s)} aria-pressed={sorted}><ArrowDownAZ size={17}/><span>{sorted?'Name':'Sort'}</span><ChevronDown size={12}/></button></div><div className="view-controls"><button className={!list?'selected':''} onClick={()=>setList(false)} aria-label="Grid view"><Grid2X2 size={16}/></button><button className={list?'selected':''} onClick={()=>setList(true)} aria-label="List view"><List size={18}/></button></div></div>
     <div className="explorer-layout"><aside className="explorer-sidebar"><button className={path==='home'?'selected':''} onClick={()=>navigate('home')}><Home size={16}/>Home</button><button className={path==='pc'?'selected':''} onClick={()=>navigate('pc')}><Icon name="pc" size={17}/>This PC</button><div className="sidebar-divider"/><span className="sidebar-label">PINNED</span>{folders.filter(f=>['about','projects','skills','resume','contact'].includes(f.id)).map(f=><button className={path===f.id?'selected':''} key={f.id} onClick={()=>navigate(f.id)}><Icon name={f.icon} size={17} folder/>{f.name}</button>)}<div className="sidebar-bottom"><HardDrive size={14}/><span>Portfolio (D:)<small>Made for exploring</small></span></div></aside>
     <div className="explorer-content">
     {isRoot?<>
       {path==='home'&&!query&&<div className="explorer-welcome"><span className="eyebrow">HELLO, VISITOR.</span><h2>Good to have you here.</h2><p>A few folders. A lot to discover.</p></div>}
-      {path==='pc'&&!query&&<><div className="section-label">Devices and drives <span>2</span></div><div className="drive-grid"><button className="drive-card" onClick={()=>useOS.getState().open('notes')}><HardDrive size={35}/><div><strong>System (C:)</strong><div className="drive-meter"><i style={{width:'32%'}}/></div><small>System files & everyday tools</small></div><ChevronRight size={16}/></button><button className="drive-card portfolio-drive" onClick={()=>navigate('portfolio')}><HardDrive size={35}/><div><strong>Portfolio (D:)</strong><div className="drive-meter"><i style={{width:'68%'}}/></div><small>Your next discovery starts here</small></div><ChevronRight size={16}/></button></div></>}
-      <div className="section-label">{query?'Search results':'Folders'} <span>{folderItems.length}</span></div>
-      {folderItems.length?<div className={`folder-grid ${list?'list-view':''}`}>{folderItems.map(f=><button key={f.id} className="folder-item" onDoubleClick={()=>navigate(f.id)} onClick={()=>{if(window.matchMedia('(pointer: coarse)').matches||innerWidth<760)navigate(f.id);}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();navigate(f.id);}}}><Icon name={f.icon} size={48} folder/><strong>{f.name}</strong><small>{f.description}</small><ChevronRight className="folder-chevron" size={15}/></button>)}</div>:<Empty title="Nothing matches that search." text="Try another folder name." icon="folder"/>}
-      {!query&&<div className="explorer-tip"><Clock3 size={14}/><span>Take your time. Every folder is a different part of the story.</span></div>}
+      {path==='pc'&&!query&&<><div className="section-label"><ChevronDown size={15}/>Devices and drives <span>(2)</span></div><div className="drive-grid"><button className="drive-card" onClick={()=>useOS.getState().open('settings')}><HardDrive size={42}/><div><strong>System (C:)</strong><div className="drive-meter"><i style={{width:'32%'}}/></div><small>Applications and preferences</small></div></button><button className="drive-card portfolio-drive" onClick={()=>navigate('portfolio')}><HardDrive size={42}/><div><strong>Portfolio (D:)</strong><div className="drive-meter"><i style={{width:'68%'}}/></div><small>Projects, files and documents</small></div></button></div></>}
+      <div className="section-label"><ChevronDown size={15}/>{query?'Search results':'Folders'} <span>({folderItems.length})</span></div>
+      {folderItems.length?<div className={`folder-grid ${list?'list-view':''}`}>{folderItems.map(f=><button key={f.id} className="folder-item" onClick={()=>navigate(f.id)}><Icon name={f.icon} size={48} folder/><strong>{f.name}</strong><small>{f.description}</small><ChevronRight className="folder-chevron" size={15}/></button>)}</div>:<Empty title="Nothing matches that search." text="Try another folder name." icon="folder"/>}
     </>:<FolderContent path={path} query={query} notify={notify}/>}
-    </div></div><footer className="explorer-status"><span>{isRoot?`${folderItems.length} folders`:`${folderName(path)}`}</span><span>{isRoot?(innerWidth<760?'Tap a folder to explore':'Double-click a folder to explore'):'Portfolio (D:)'}<span className="status-separator"/>Virtual file system</span></footer>
+    </div></div><footer className="explorer-status"><span>{isRoot?`${folderItems.length} folders`:`${folderName(path)}`}</span><span>{isRoot?(innerWidth<760?'Tap a folder to explore':'Click a folder to explore'):'Portfolio (D:)'}<span className="status-separator"/>Virtual file system</span></footer>
   </div>;
 }
 

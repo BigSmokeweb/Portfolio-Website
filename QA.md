@@ -38,3 +38,11 @@ Removed the entire entrance header (branding, tagline and sound toggle), intro c
 ## Monitor lettering
 
 Added the requested PORTFOLIO heading with MILIND PORTFOLIO beneath it, inside the screen. The heading uses locally hosted Orbitron with a CSS dot pattern and soft white glow. A subtle on-screen arrow and the existing bezel power button both start the same boot sequence. Browser checks confirmed that the font loaded, the title fits inside the screen, the removed exterior overlays remain absent, and the arrow starts booting. Review capture: `qa/monitor-lettering.jpg`. The production build passed.
+
+## Virtual desktop and scroll revision
+
+Revised the virtual PC interface with neutral window chrome, clearer native-style vector icons, readable desktop and app labels, a functional Explorer toolbar, name sorting, and tab close controls. Removed decorative desktop captions. The physical desk image was not changed.
+
+The desktop fades in over the first 12% of scrolling. The same live desktop remains inside the monitor throughout the zoom. Check single-click folder navigation halfway in and shutdown from both halfway and full zoom. The lock screen remains available from Start. All 22 tests and the production build passed. Tests cover camera transforms, desktop alignment, fade timing, and window bounds.
+
+The updated localhost preview responds with HTTP 200 and serves the revised desktop stylesheet and camera module. Visual browser verification for this revision could not run: the computer-use helper fails to start with Windows error 267 after the workspace drive changed from E: to D:. Earlier browser screenshots describe the prior version, not this revision.

@@ -95,7 +95,7 @@
   height: max(11px, 2.8cqh);
 }
 
-.monitor-enter:hover {
+.physical-screen:hover .monitor-enter {
   color: #eff6ff;
   border-color: #a4bfe64d;
   background: #8caed91c;
