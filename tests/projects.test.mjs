@@ -61,3 +61,12 @@ test('the completed KSPL internship is searchable by assignment and certificate'
   assert.equal(new Set(profile.experience.map((e) => e.title)).size, 3);
   assert(profile.certificates[0].url.startsWith(profile.linkedin + '/overlay/'));
 });
+
+test('project details include distinct searchable implementation notes', () => {
+  for (const project of profile.projects) {
+    assert(project.sections.length >= 2);
+    assert.equal(new Set(project.sections.map((s) => s.heading)).size, project.sections.length);
+    for (const section of project.sections) assert(searchProjects(section.body).includes(project));
+  }
+  assert.equal(resolveProject('walk-forward validation')?.repo, 'Water_Quality');
+});

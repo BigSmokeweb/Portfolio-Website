@@ -566,7 +566,7 @@ export function FolderContent({
               })
             }
           >
-            <span className="letter-label">HELLO, WORLD.</span>
+            <span className="letter-label">{profile.title}</span>
             <h3>{profile.greeting}</h3>
             <p>{profile.introduction}</p>
             {profile.bio ? (
@@ -577,12 +577,12 @@ export function FolderContent({
               </p>
             )}
             <div className="letter-signature">
-              <span>Thanks for stopping by.</span>
+              <span>I’m looking for a software development or full-stack internship.</span>
               <Icon name="sparkles" size={23} />
             </div>
           </div>
           <div className="about-shortcuts">
-            <button onClick={() => useOS.getState().open('explorer', 'projects')}>
+            <button onClick={() => navigate('projects')}>
               Explore projects <ArrowRight size={15} />
             </button>
             <button onClick={() => navigate('experience')}>
@@ -597,6 +597,7 @@ export function FolderContent({
       {path === 'projects' && <Projects query={query} navigate={navigate} sorted={sorted} />}
       {path === 'experience' && (
         <div className="timeline-list">
+          <p className="internship-summary">{profile.internshipSummary}</p>
           {profile.experience
             .filter((e) => matches([e.title, e.company, e.product, e.dates, e.detail].join(' ')))
             .map((e) => (
@@ -604,9 +605,7 @@ export function FolderContent({
                 <small>{e.dates}</small>
                 <h3>{e.title}</h3>
                 <p>
-                  <strong>
-                    {e.company} · {e.product}
-                  </strong>
+                  <strong>{e.product}</strong>
                 </p>
                 <p>{e.detail}</p>
               </article>
@@ -646,8 +645,13 @@ export function FolderContent({
               .filter((e) => matches(e.title + ' ' + e.detail))
               .map((e) => (
                 <article key={e.title}>
+                  <small>Issued {e.issued}</small>
                   <h3>{e.title}</h3>
                   <p>{e.detail}</p>
+                  <p>
+                    Covers frontend development, Android testing and the SSRL website. LinkedIn may ask
+                    you to sign in to view the original.
+                  </p>
                   {e.url && (
                     <a href={e.url} target="_blank" rel="noreferrer">
                       View certificate on LinkedIn <ExternalLink size={14} />
@@ -679,8 +683,10 @@ export function FolderContent({
         ) : (
           <Empty
             icon="sparkles"
-            title="Good things take time."
-            text="This collection of milestones is waiting for its first entries."
+            title="No achievements listed yet."
+            text="You can browse my completed internship and certificate in the meantime."
+            action={() => navigate('certificates')}
+            actionText="View certificate"
           />
         ))}
       {path === 'resume' &&
@@ -718,7 +724,9 @@ export function FolderContent({
         <>
           <div className="contact-intro">
             <h3>Let's cross paths.</h3>
-            <p>A good conversation is always a good start.</p>
+            <p>
+              For internship opportunities or questions about a project, email me or connect on LinkedIn.
+            </p>
           </div>
           <div className="contact-options">
             {(['email', 'github', 'linkedin'] as const).map((k) => (

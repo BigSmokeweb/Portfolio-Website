@@ -7,8 +7,7 @@ A working interactive portfolio built with React, TypeScript, Vite, CSS, GSAP, a
 Requires Node.js 22.18 or newer.
 
 ```powershell
-cd E:\Portfolio\portfolio-os
-npm install
+npm ci
 npm run dev
 ```
 
@@ -20,12 +19,12 @@ Open the Local URL printed by Vite. `npm run build` creates the static productio
 - Laptop and phone entrance modes share the same title, boot and OS. Viewport widths choose a starting mode. This is responsive presentation, not hardware detection. The entrance keeps all branding and entry controls within the physical device, with no outer header, caption, or footer.
 - On phones, apps use a touch-friendly full-screen layout. Closing an app returns to the home screen.
 - Click or tap desktop shortcuts and Explorer folders once. Keyboard users can focus controls with Tab and activate shortcuts or folders with Enter.
-- Windows open, drag, resize from the lower-right corner, minimize, maximize, restore and stack. Double-click a title bar to toggle maximization. The taskbar switches or minimizes apps. Its rightmost narrow button shows the desktop.
+- Windows open, drag, resize from all sides and corners, minimize, maximize, restore and stack. Double-click a title bar to toggle maximization. The taskbar switches or minimizes apps. Its rightmost narrow button shows the desktop.
 - This PC and File Explorer include drives, browsable folders, breadcrumbs, back/forward history, search, and grid/list views.
-- The virtual desktop uses neutral Windows-style window surfaces, larger labels, vector device and folder icons, tab close buttons, and a compact floating taskbar. Explorer includes working name sorting and a New note command.
+- The virtual desktop uses neutral Windows-style window surfaces, larger labels, vector device and folder icons, tab close buttons, and a full-width taskbar. Explorer includes working name sorting and a New note command.
 - Terminal supports `help`, `about`, `projects`, `skills`, `resume`, `contact`, `ls`, `dir`, `cd`, `pwd`, `open`, `theme`, `whoami`, `date`, `echo`, `history`, `github`, `linkedin`, and `clear`. It is a simulated portfolio terminal and never runs system commands.
 - Notepad edits and saves browser-local notes and downloads a plain-text copy. Calculator parses arithmetic safely without evaluating JavaScript.
-- Browser opens external addresses in real browser tabs and searches portfolio folders. Recycle Bin provides an empty virtual bin.
+- Browser opens external addresses in real browser tabs and searches portfolio folders. Recycle Bin restores deleted notes.
 - Start menu searches apps and folders. Settings provides violet, blue, and black wallpapers, reduced motion, optional startup audio, locking, and shutdown. Quick settings and a live local-time calendar are available in the desktop taskbar.
 
 ## Add personal content
@@ -34,7 +33,7 @@ Edit **`src/content.ts`** to set the name, bio, email, GitHub and LinkedIn URLs,
 
 `monitorTitle` and `monitorSubtitle` control the lettering inside the physical screen. The Orbitron font is served locally from `public/fonts/`; its SIL Open Font License is included in `public/fonts/OFL-Orbitron.txt`.
 
-Only Portfolio OS itself is listed as a project, because it is the actual project built here. No education, skills, personal bio, certificates, or profile URLs have been fabricated. Empty collections have intentional empty states; missing links show a clear notification instead of sending visitors to unrelated pages.
+The portfolio contains 15 public projects. Each detail view includes an overview, technologies, two sections on how it works, source code and any available demo or local screenshot. Search for a project name or a technical detail such as “walk-forward validation”. In Terminal, try `project Journi` or `experience`. The Certificates folder links to the KSPL completion certificate on LinkedIn, which may require sign-in.
 
 The lock screen accepts any demo password or guest entry. Browser-local storage holds only notes and presentation preferences. No backend, visitor accounts, real device filesystem, or contact submission service is connected.
 
@@ -49,7 +48,8 @@ The lock screen accepts any demo password or guest entry. Browser-local storage 
 | `src/Explorer.tsx` | Folder navigation and portfolio content |
 | `src/Apps.tsx` | Terminal, Notepad, Calculator, Settings, Browser, Bin |
 | `src/content.ts` | Editable personal content |
-| `src/styles.css` | All interface and responsive styling |
+| `src/Projects.tsx` and `src/projects.css` | Project lists, detail views and responsive typography |
+| `src/Phone.tsx` and `src/phone.css` | Touch navigation and phone layouts |
 
 ## Hosting status
 

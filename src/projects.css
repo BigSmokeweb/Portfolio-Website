@@ -197,3 +197,37 @@
     margin: 0;
   }
 }
+
+.work-row .work-summary {
+  display: block;
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d3d0de;
+  white-space: normal;
+}
+.work-notes {
+  border-top: 1px solid #ffffff1c;
+  margin-bottom: 18px;
+}
+.work-notes h3 {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 16px 0 6px;
+}
+.work-notes p {
+  max-width: 72ch;
+}
+.folder-detail .timeline-list .internship-summary {
+  margin: 0 0 16px;
+}
+.folder-detail .timeline-list > .secondary-button {
+  margin: 6px 12px;
+  min-height: 44px;
+}
+@container (max-width:440px) {
+  .work-list .work-row .work-summary {
+    display: none;
+  }
+}

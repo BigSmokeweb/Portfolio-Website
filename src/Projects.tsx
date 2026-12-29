@@ -44,6 +44,7 @@ export function Projects({
             )}
             <span>
               <strong>{p.name}</strong>
+              <span className="work-summary">{p.description}</span>
               <small>{p.technologies.join(' · ')}</small>
             </span>
             <ChevronRight size={17} />
@@ -78,6 +79,14 @@ export function ProjectDetail({ project: p, navigate }: { project: Project; navi
             Live demo
           </a>
         )}
+      </div>
+      <div className="work-notes">
+        {p.sections.map(({ heading, body }) => (
+          <section key={heading}>
+            <h3>{heading}</h3>
+            <p>{body}</p>
+          </section>
+        ))}
       </div>
       {p.image && <img src={p.image} alt={p.name + ' screenshot'} />}
     </article>
