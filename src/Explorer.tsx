@@ -600,7 +600,7 @@ export function FolderContent({
           {profile.experience
             .filter((e) => matches([e.title, e.company, e.product, e.dates, e.detail].join(' ')))
             .map((e) => (
-              <article key={e.company}>
+              <article key={e.company + e.title}>
                 <small>{e.dates}</small>
                 <h3>{e.title}</h3>
                 <p>
@@ -609,11 +609,14 @@ export function FolderContent({
                   </strong>
                 </p>
                 <p>{e.detail}</p>
-                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
-                  LinkedIn profile <ExternalLink size={15} />
-                </a>
               </article>
             ))}
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn profile <ExternalLink size={15} />
+          </a>
+          <button className="secondary-button" onClick={() => navigate('certificates')}>
+            View certificates <ArrowRight size={15} />
+          </button>
         </div>
       )}
       {path === 'education' &&
@@ -647,7 +650,7 @@ export function FolderContent({
                   <p>{e.detail}</p>
                   {e.url && (
                     <a href={e.url} target="_blank" rel="noreferrer">
-                      View certificate <ExternalLink size={14} />
+                      View certificate on LinkedIn <ExternalLink size={14} />
                     </a>
                   )}
                 </article>

@@ -43,8 +43,21 @@ test('public profile routes include work, contact and the supplied resume', asyn
   ]) {
     assert(folders.some((f) => f.id === id && matchesFolder(f, query)));
   }
-  assert(!folders.some(f => f.id === 'skills'));
+  assert(!folders.some((f) => f.id === 'skills'));
   assert(profile.skills.includes('OpenCV'));
   assert.equal(new URL(profile.linkedin).hostname, 'www.linkedin.com');
   assert(existsSync(new URL('../public' + profile.resume, import.meta.url)));
+});
+
+test('the completed KSPL internship is searchable by assignment and certificate', async () => {
+  const { folders, matchesFolder } = await import('../src/content.ts');
+  for (const [id, term] of [
+    ['experience', 'SSRL'],
+    ['experience', 'Android'],
+    ['certificates', 'KSPL'],
+  ]) {
+    assert(folders.some((f) => f.id === id && matchesFolder(f, term)));
+  }
+  assert.equal(new Set(profile.experience.map((e) => e.title)).size, 3);
+  assert(profile.certificates[0].url.startsWith(profile.linkedin + '/overlay/'));
 });

@@ -142,7 +142,7 @@ export const profile = {
   greeting: 'Hi, I’m Milind Sahu.',
   introduction:
     'I’m a full-stack developer studying Computer Engineering at SIES Graduate School of Technology in Navi Mumbai.',
-  bio: 'I build web applications with React, Next.js and Node.js. At NoLegalPaisa, I work on the frontend of a legal technology platform. I also explore computer vision through projects like KitchenGuard AI, which detects missing protective equipment in kitchens.',
+  bio: 'I build web applications with React, Next.js and Node.js. During my KSPL internship, I worked on the NoLegalPaisa website, tested its Android app and built the SSRL website. I also explore computer vision through projects like KitchenGuard AI, which detects missing protective equipment in kitchens.',
   email: 'milindsahu011@gmail.com',
   github,
   linkedin: 'https://www.linkedin.com/in/milind9855',
@@ -180,12 +180,28 @@ export const profile = {
   ],
   experience: [
     {
-      title: 'Web Development Intern',
+      title: 'Front-End Development Intern',
       company: 'Kaahmuchee Solution Private Limited',
       product: 'NoLegalPaisa',
-      dates: 'Oct 2025 – Present',
+      dates: 'Oct 2025 – Dec 2026',
       detail:
-        'I built responsive interfaces for NoLegalPaisa with HTML, CSS and JavaScript, fixed bugs and improved page performance. I completed Phase 1 in January 2026 and continued into Phase 2 after the platform went live.',
+        'Refined layouts and fixed interface bugs with HTML, CSS and JavaScript. Optimized frontend code, updated on-page SEO and collaborated through Git and GitHub.',
+    },
+    {
+      title: 'Mobile Application Testing Intern',
+      company: 'Kaahmuchee Solution Private Limited',
+      product: 'NoLegalPaisa Android app',
+      dates: 'Jul 2026 – Sep 2026',
+      detail:
+        'Manually tested Android features and screen navigation to identify functional bugs, inconsistent layouts and usability issues.',
+    },
+    {
+      title: 'Web Development Intern',
+      company: 'Kaahmuchee Solution Private Limited',
+      product: 'SSRL',
+      dates: 'Feb 2026 – Mar 2026',
+      detail:
+        'Built the SSRL website from scratch with HTML, CSS and JavaScript. Implemented layouts, navigation and interactive features, then handed the site to a senior developer for deployment.',
     },
   ],
   education: [
@@ -195,7 +211,14 @@ export const profile = {
       year: 'Sep 2024 – May 2028 (expected)',
     },
   ],
-  certificates: [] as { title: string; detail: string; url?: string }[],
+  certificates: [
+    {
+      title: 'KSPL Internship Completion Certificate',
+      detail: 'Kaahmuchee Solution Private Limited · 25 Oct 2025 – 18 Dec 2026',
+      issued: '18 Dec 2026',
+      url: 'https://www.linkedin.com/in/milind9855/overlay/Position/3093685094/treasury/?profileId=ACoAADvYnNgBJ9qgCUnHxlMrv00mPWI_TJmjQeQ',
+    },
+  ],
   achievements: [] as string[],
   projects,
 };
