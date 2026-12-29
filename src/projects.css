@@ -139,3 +139,61 @@
 .browser-projects button:hover {
   background: #ffffff10;
 }
+
+.folder-detail .timeline-list small {
+  font-size: 13px;
+  color: #cbc0ff;
+}
+.folder-detail .timeline-list p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: #d2cfdd;
+}
+.folder-detail .timeline-list a,
+.resume-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: 14px;
+  color: #cbbdff;
+}
+.resume-card .resume-download {
+  margin: 6px 12px;
+}
+.folder-detail .about-shortcuts {
+  flex-wrap: wrap;
+}
+.phone-shell .resume-card a {
+  min-height: 44px;
+}
+
+.ph-files .contact-options button strong {
+  font-size: 15px;
+}
+.ph-files .contact-options button small {
+  font-size: 13px;
+  color: #c3bed3;
+  line-height: 1.5;
+}
+.ph-files .contact-intro p {
+  font-size: 14px;
+  color: #c3bed3;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .ph-files:has(.resume-card) .detail-heading {
+    display: none;
+  }
+  .ph-files .resume-card {
+    padding: 0;
+  }
+  .ph-files .resume-card > .app-icon {
+    display: none;
+  }
+  .ph-files .resume-card p {
+    margin: 4px 0;
+  }
+  .ph-files .resume-card .primary-button {
+    margin: 0;
+  }
+}

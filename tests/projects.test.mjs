@@ -31,3 +31,20 @@ test('project searches match multiple words and do not guess ambiguous results',
   assert.equal(resolveProject(''), undefined);
   assert.deepEqual(searchProjects('zzzzzzzz'), []);
 });
+
+test('public profile routes include work, contact and the supplied resume', async () => {
+  const { folders, matchesFolder } = await import('../src/content.ts');
+  for (const [id, query] of [
+    ['experience', profile.experience[0].company],
+    ['education', 'SIES'],
+    ['certificates', 'Certificates'],
+    ['contact', profile.email],
+    ['resume', 'PDF'],
+  ]) {
+    assert(folders.some((f) => f.id === id && matchesFolder(f, query)));
+  }
+  assert(!folders.some(f => f.id === 'skills'));
+  assert(profile.skills.includes('OpenCV'));
+  assert.equal(new URL(profile.linkedin).hostname, 'www.linkedin.com');
+  assert(existsSync(new URL('../public' + profile.resume, import.meta.url)));
+});

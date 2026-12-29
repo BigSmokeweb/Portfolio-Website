@@ -2,9 +2,9 @@ import {DeskGlyph} from './DeskArtwork';
 import {useSyncExternalStore} from 'react';
 const large=matchMedia('(min-width:760px)');
 function watch(fn:()=>void){large.addEventListener('change',fn);return()=>large.removeEventListener('change',fn)}
-import { Monitor, Folder, Trash2, Terminal, FileText, Settings, Calculator, Globe, Github, Linkedin, UserRound, Code2, ChartNoAxesColumnIncreasing, Award, GraduationCap, Sparkles, Mail, File, type LucideIcon } from 'lucide-react';
+import { Briefcase, Monitor, Folder, Trash2, Terminal, FileText, Settings, Calculator, Globe, Github, Linkedin, UserRound, Code2, ChartNoAxesColumnIncreasing, Award, GraduationCap, Sparkles, Mail, File, type LucideIcon } from 'lucide-react';
 import { useId } from 'react';
-const glyphs: Record<string, LucideIcon> = { pc: Monitor, explorer: Folder, bin: Trash2, terminal: Terminal, notes: FileText, settings: Settings, calculator: Calculator, browser: Globe, github: Github, linkedin: Linkedin, user: UserRound, code: Code2, chart: ChartNoAxesColumnIncreasing, award: Award, graduation: GraduationCap, sparkles: Sparkles, mail: Mail, file: File, folder: Folder };
+const glyphs: Record<string, LucideIcon> = { briefcase: Briefcase, pc: Monitor, explorer: Folder, bin: Trash2, terminal: Terminal, notes: FileText, settings: Settings, calculator: Calculator, browser: Globe, github: Github, linkedin: Linkedin, user: UserRound, code: Code2, chart: ChartNoAxesColumnIncreasing, award: Award, graduation: GraduationCap, sparkles: Sparkles, mail: Mail, file: File, folder: Folder };
 export default function Icon({ name, size = 32, folder = false }: { name: string; size?: number; folder?: boolean }) {
   const id=useId().replaceAll(':','');
   const desktop=useSyncExternalStore(watch,()=>large.matches);

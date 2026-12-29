@@ -19,7 +19,15 @@ import {
   Search,
   X,
 } from 'lucide-react';
-import { folders, folderName, profile, projectAt, searchProjects, type FolderId } from './content';
+import {
+  matchesFolder,
+  folders,
+  folderName,
+  profile,
+  projectAt,
+  searchProjects,
+  type FolderId,
+} from './content';
 import { useOS, type WindowState } from './store';
 import { useItemMenu } from './DesktopMenu';
 import { useWide } from './DesktopIcons';
@@ -66,9 +74,7 @@ export default function Explorer({ win }: { win: WindowState }) {
   const matchingNotes = documents(
     (s) => wide && s.files.some((f) => !f.deleted && f.name.toLowerCase().includes(query.toLowerCase())),
   );
-  const folderItems = folders.filter((f) =>
-    (f.name + ' ' + f.description).toLowerCase().includes(query.toLowerCase()),
-  );
+  const folderItems = folders.filter((f) => matchesFolder(f, query));
   if (sorted) folderItems.sort((a, b) => a.name.localeCompare(b.name));
   const ids = folderItems.map((f) => f.id);
   useEffect(() => {
@@ -293,7 +299,7 @@ export default function Explorer({ win }: { win: WindowState }) {
           <div className="sidebar-divider" />
           <span className="sidebar-label">PINNED</span>
           {folders
-            .filter((f) => ['about', 'projects', 'skills', 'resume', 'contact'].includes(f.id))
+            .filter((f) => ['about', 'projects', 'experience', 'resume', 'contact'].includes(f.id))
             .map((f) => (
               <button
                 className={path === f.id || (project && f.id === 'projects') ? 'selected' : ''}
@@ -579,6 +585,9 @@ export function FolderContent({
             <button onClick={() => useOS.getState().open('explorer', 'projects')}>
               Explore projects <ArrowRight size={15} />
             </button>
+            <button onClick={() => navigate('experience')}>
+              Experience <ArrowRight size={15} />
+            </button>
             <button onClick={() => useOS.getState().open('terminal')}>
               Try the terminal <ArrowRight size={15} />
             </button>
@@ -586,22 +595,27 @@ export function FolderContent({
         </>
       )}
       {path === 'projects' && <Projects query={query} navigate={navigate} sorted={sorted} />}
-      {path === 'skills' &&
-        (profile.skills.length ? (
-          <div className="skill-list">
-            {profile.skills.filter(matches).map((s) => (
-              <span key={s}>{s}</span>
+      {path === 'experience' && (
+        <div className="timeline-list">
+          {profile.experience
+            .filter((e) => matches([e.title, e.company, e.product, e.dates, e.detail].join(' ')))
+            .map((e) => (
+              <article key={e.company}>
+                <small>{e.dates}</small>
+                <h3>{e.title}</h3>
+                <p>
+                  <strong>
+                    {e.company} · {e.product}
+                  </strong>
+                </p>
+                <p>{e.detail}</p>
+                <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">
+                  LinkedIn profile <ExternalLink size={15} />
+                </a>
+              </article>
             ))}
-          </div>
-        ) : (
-          <Empty
-            icon="chart"
-            title="A toolkit, taking shape."
-            text="The skills collection hasn't been added yet. You can explore the technologies behind this portfolio in Projects."
-            action={() => useOS.getState().open('explorer', 'projects')}
-            actionText="Explore this project"
-          />
-        ))}
+        </div>
+      )}
       {path === 'education' &&
         (profile.education.length ? (
           <div className="timeline-list">
@@ -642,8 +656,12 @@ export function FolderContent({
         ) : (
           <Empty
             icon="award"
-            title="Always room to grow."
-            text="Certificates will appear here once added."
+            title="Licenses and certifications"
+            text="View my credentials on LinkedIn. You may need to sign in."
+            actionText="View on LinkedIn"
+            action={() =>
+              window.open(profile.linkedin + '/details/certifications/', '_blank', 'noopener,noreferrer')
+            }
           />
         ))}
       {path === 'achievements' &&
@@ -676,11 +694,14 @@ export function FolderContent({
             }
           >
             <Icon name="file" size={64} />
-            <h3>The full picture.</h3>
-            <p>A little background, all in one place.</p>
+            <h3>{profile.name}</h3>
+            <p>{profile.title} · PDF</p>
             <a href={profile.resume} target="_blank" rel="noreferrer" className="primary-button">
+              <ExternalLink size={16} /> Open resume
+            </a>
+            <a className="resume-download" href={profile.resume} download="Resume_Milind.pdf">
               <Download size={16} />
-              Open resume
+              Download PDF
             </a>
           </div>
         ) : (

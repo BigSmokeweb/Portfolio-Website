@@ -135,19 +135,66 @@ const projects: Project[] = [
 
 // Add your real information here. Empty fields stay explicitly unconfigured in the UI.
 export const profile = {
-  name: 'Milind',
+  name: 'Milind Sahu',
+  title: 'Full-Stack Developer',
   monitorTitle: 'Portfolio',
   monitorSubtitle: 'Milind Portfolio',
-  greeting: 'A little more personal.',
+  greeting: 'Hi, I’m Milind Sahu.',
   introduction:
-    'Welcome to my corner of the internet. Look around, open a folder, or take the terminal for a spin.',
-  bio: '',
-  email: '',
+    'I’m a full-stack developer studying Computer Engineering at SIES Graduate School of Technology in Navi Mumbai.',
+  bio: 'I build web applications with React, Next.js and Node.js. At NoLegalPaisa, I work on the frontend of a legal technology platform. I also explore computer vision through projects like KitchenGuard AI, which detects missing protective equipment in kitchens.',
+  email: 'milindsahu011@gmail.com',
   github,
-  linkedin: '',
-  resume: '',
-  skills: [] as string[],
-  education: [] as { title: string; detail: string; year: string }[],
+  linkedin: 'https://www.linkedin.com/in/milind9855',
+  resume: '/resume.pdf',
+  skills: [
+    'JavaScript',
+    'TypeScript',
+    'Python',
+    'PHP',
+    'HTML5',
+    'CSS3',
+    'React',
+    'Next.js App Router',
+    'Tailwind CSS',
+    'Responsive design',
+    'Node.js',
+    'Express.js',
+    'FastAPI',
+    'REST API design',
+    'Authentication and sessions',
+    'MongoDB',
+    'MySQL',
+    'YOLOv11',
+    'OpenCV',
+    'Model training and inference',
+    'Git',
+    'GitHub',
+    'Vercel',
+    'Render',
+    'Postman',
+    'VS Code',
+    'Figma',
+    'AJAX',
+    'Form validation',
+  ],
+  experience: [
+    {
+      title: 'Web Development Intern',
+      company: 'Kaahmuchee Solution Private Limited',
+      product: 'NoLegalPaisa',
+      dates: 'Oct 2025 – Present',
+      detail:
+        'I built responsive interfaces for NoLegalPaisa with HTML, CSS and JavaScript, fixed bugs and improved page performance. I completed Phase 1 in January 2026 and continued into Phase 2 after the platform went live.',
+    },
+  ],
+  education: [
+    {
+      title: 'Bachelor of Engineering in Computer Engineering',
+      detail: 'SIES Graduate School of Technology, Navi Mumbai',
+      year: 'Sep 2024 – May 2028 (expected)',
+    },
+  ],
   certificates: [] as { title: string; detail: string; url?: string }[],
   achievements: [] as string[],
   projects,
@@ -162,7 +209,7 @@ export type FolderId =
   | 'portfolio'
   | 'about'
   | 'projects'
-  | 'skills'
+  | 'experience'
   | 'education'
   | 'certificates'
   | 'achievements'
@@ -171,9 +218,9 @@ export type FolderId =
 export const folders: { id: FolderId; name: string; description: string; icon: string }[] = [
   { id: 'about', name: 'About Me', description: 'The person behind the screen', icon: 'user' },
   { id: 'projects', name: 'Projects', description: 'Ideas brought to life', icon: 'code' },
-  { id: 'skills', name: 'Skills', description: 'Tools of the trade', icon: 'chart' },
   { id: 'resume', name: 'Resume', description: 'The bigger picture', icon: 'file' },
   { id: 'certificates', name: 'Certificates', description: 'Learning along the way', icon: 'award' },
+  { id: 'experience', name: 'Experience', description: 'Work and internships', icon: 'briefcase' },
   { id: 'education', name: 'Education', description: 'Where it started', icon: 'graduation' },
   {
     id: 'achievements',
@@ -218,4 +265,19 @@ export function resolveProject(query: string) {
     matches.find((p) => [p.name, p.repo].some((n) => n.toLowerCase() === key)) ??
     (matches.length === 1 ? matches[0] : undefined)
   );
+}
+
+export function matchesFolder(f: (typeof folders)[number], query: string) {
+  const fields: Partial<Record<FolderId, string[]>> = {
+    about: [profile.name, profile.title, profile.bio],
+    certificates: profile.certificates.flatMap((c) => [c.title, c.detail]),
+    education: profile.education.flatMap((e) => [e.title, e.detail, e.year]),
+    experience: profile.experience.flatMap((e) => [e.title, e.company, e.product, e.dates, e.detail]),
+    contact: [profile.email, profile.linkedin, profile.github, 'Email'],
+    resume: ['CV', 'PDF'],
+  };
+  return [f.name, f.description, ...(fields[f.id] ?? [])]
+    .join(' ')
+    .toLowerCase()
+    .includes(query.trim().toLowerCase());
 }

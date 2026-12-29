@@ -29,7 +29,7 @@ import AppWindow from './Window';
 import AppContent from './Apps';
 import Icon, { OSMark } from './Icon';
 import { appNames, useOS, type AppId } from './store';
-import { folders, profile, projectPath, searchProjects } from './content';
+import { matchesFolder, folders, profile, projectPath, searchProjects } from './content';
 import './desktop-native.css';
 
 type Mode = 'running' | 'shutdown' | 'lock';
@@ -201,9 +201,7 @@ function Desktop({ onLock, onShutdown }: { onLock: () => void; onShutdown: () =>
     wide && query
       ? noteFiles.filter((f) => !f.deleted && f.name.toLowerCase().includes(query.toLowerCase()))
       : [];
-  const folderResults = folders.filter((f) =>
-    (f.name + ' ' + f.description).toLowerCase().includes(query.toLowerCase()),
-  );
+  const folderResults = folders.filter((f) => matchesFolder(f, query));
   const projectResults = query.trim() ? searchProjects(query) : [];
   const webResults = shortcuts.filter(
     (s) =>

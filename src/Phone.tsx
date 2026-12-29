@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import {
   BatteryFull,
+  Briefcase,
   Signal,
   Search,
   House,
@@ -24,7 +25,6 @@ import {
   Mail,
   Award,
   GraduationCap,
-  ChartNoAxesColumn,
   FileText,
   Trophy,
   type LucideIcon,
@@ -34,7 +34,15 @@ import AppContent from './Apps';
 import { FolderContent } from './Explorer';
 import { Documents, documents, openNote } from './Documents';
 import { Levels, useFeedback } from './DesktopFeedback';
-import { projectPath, searchProjects, profile, folderName, folders, type FolderId } from './content';
+import {
+  matchesFolder,
+  projectPath,
+  searchProjects,
+  profile,
+  folderName,
+  folders,
+  type FolderId,
+} from './content';
 import { useOS, appNames, type AppId, type WindowState } from './store';
 import { swipe } from './layout';
 
@@ -63,7 +71,7 @@ const tools = [
 const symbols: Partial<Record<FolderId, [LucideIcon, string]>> = {
   about: [UserRound, '#b84b68'],
   projects: [FolderCode, '#5144ba'],
-  skills: [ChartNoAxesColumn, '#007f8c'],
+  experience: [Briefcase, '#396f79'],
   education: [GraduationCap, '#2b7397'],
   certificates: [Award, '#b4742e'],
   achievements: [Trophy, '#9151a4'],
@@ -74,7 +82,15 @@ const portfolio = folders.map(({ name, id }): Tile => {
   const [glyph, color] = symbols[id] ?? [Folder, '#2170ca'];
   return { id: 'explorer', label: name, folder: id, glyph, color };
 });
-const pages = [[...portfolio.slice(0, 4), ...tools, portfolio[7]], portfolio.slice(4, 7)];
+const firstPage = ['about', 'projects', 'experience', 'resume'];
+const pages = [
+  [
+    ...portfolio.filter((t) => firstPage.includes(t.folder!)),
+    ...tools,
+    ...portfolio.filter((t) => t.folder === 'contact'),
+  ],
+  portfolio.filter((t) => t.folder !== 'contact' && !firstPage.includes(t.folder!)),
+];
 const all = [...dock, ...tools, ...portfolio];
 function Badge({ tile }: { tile: Tile }) {
   return (
@@ -203,8 +219,12 @@ export default function Phone({ onShutdown }: { onShutdown: () => void }) {
   }
   const match = (s: string) => s.toLowerCase().includes(query.trim().toLowerCase());
   const projectResults = query.trim() ? searchProjects(query) : [];
-  const github = !!profile.github && match('GitHub ' + profile.github);
-  const results = all.filter((t) => match(t.label)),
+  const social = (['github', 'linkedin'] as const).filter(
+    (k) => profile[k] && match(k + ' ' + profile[k]),
+  );
+  const results = all.filter(
+      (t) => match(t.label) || folders.some((f) => f.id === t.folder && matchesFolder(f, query)),
+    ),
     notes = files.filter((f) => !f.deleted && match(f.name));
   const cancelTap = useRef(false);
   return (
@@ -385,16 +405,19 @@ export default function Phone({ onShutdown }: { onShutdown: () => void }) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
-                {!projectResults.length && !github && !results.length && !notes.length && (
+                {!projectResults.length && !social.length && !results.length && !notes.length && (
                   <p>No results</p>
                 )}
                 {results.map(tile)}
-                {github && (
-                  <button onClick={() => window.open(profile.github, '_blank', 'noopener,noreferrer')}>
+                {social.map((k) => (
+                  <button
+                    key={k}
+                    onClick={() => window.open(profile[k], '_blank', 'noopener,noreferrer')}
+                  >
                     <Globe />
-                    GitHub
+                    {k === 'github' ? 'GitHub' : 'LinkedIn'}
                   </button>
-                )}
+                ))}
                 {projectResults.map((p) => (
                   <button
                     key={p.repo}
