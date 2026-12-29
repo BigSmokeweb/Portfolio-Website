@@ -7,5 +7,6 @@ import './responsive.css';
 import './desktop-finish.css';
 import './laptop.css';
 import './phone.css';
+import './explorer.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><App /></React.StrictMode>);

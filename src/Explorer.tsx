@@ -1,7 +1,9 @@
+import { createPortal } from 'react-dom';
 import { Projects, ProjectDetail } from './Projects';
 import { Documents, openNote, documents } from './Documents';
-import { useEffect, useState, useRef } from 'react';
+import { useLayoutEffect, useEffect, useState, useRef } from 'react';
 import {
+  Copy,
   Columns3,
   ArrowLeft,
   ArrowRight,
@@ -25,6 +27,7 @@ import {
   folderName,
   profile,
   projectAt,
+  projectPath,
   searchProjects,
   type FolderId,
 } from './content';
@@ -34,34 +37,123 @@ import { useWide } from './DesktopIcons';
 import { nextItem, range } from './navigation';
 import Icon from './Icon';
 
+import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
+const usePins = create<{ ids: FolderId[]; toggle: (id: FolderId) => void }>()(
+  persist(
+    (set) => ({
+      ids: ['about', 'projects', 'experience', 'resume', 'contact'],
+      toggle: (id) =>
+        set(({ ids }) => ({ ids: ids.includes(id) ? ids.filter((k) => k !== id) : [...ids, id] })),
+    }),
+    { name: 'portfolio-explorer-pins' },
+  ),
+);
 export default function Explorer({ win }: { win: WindowState }) {
   const menu = useItemMenu();
   const wide = useWide();
-  const [details, setDetails] = useState(false);
+  const pins = usePins();
+  function folderActions(id: FolderId) {
+    return {
+      'Open in new tab': () => addTab(id),
+      [pins.ids.includes(id) ? 'Unpin from Quick access' : 'Pin to Quick access']: () => pins.toggle(id),
+    };
+  }
+  const [host, setHost] = useState<Element | null>(null);
+  const [editing, setEditing] = useState(false);
+  const [drives, setDrives] = useState(true);
+  const [expanded, setExpanded] = useState(true);
+  const search = useRef<HTMLInputElement>(null);
+  const nextKey = useRef(1);
+  function makeTab(key: number, folder: FolderId = 'home') {
+    const history: FolderId[] = projectAt(folder) ? ['projects', folder] : [folder];
+    return {
+      key,
+      history,
+      index: history.length - 1,
+      query: '',
+      list: false,
+      details: false,
+      sorted: false,
+    };
+  }
+  const [tabs, setTabs] = useState(() => [makeTab(0, win.folder ?? 'pc')]);
+  const [active, setActive] = useState(0);
+  const tab = tabs[active];
+  const { history, index, query, list, details, sorted } = tab;
+  const path = history[index];
+  function update(change: Partial<typeof tab>) {
+    setTabs((all) => all.map((t) => (t.key === tab.key ? { ...t, ...change } : t)));
+  }
+  const setQuery = (query: string) => update({ query });
+  const setList = (list: boolean) => update({ list });
+  const setDetails = (details: boolean) => update({ details });
+  const setSorted = (sorted: boolean) => update({ sorted });
+  function addTab(folder: FolderId = 'home') {
+    setTabs([...tabs, makeTab(nextKey.current++, folder)]);
+    setActive(tabs.length);
+  }
+  function closeTab(i: number) {
+    if (tabs.length === 1) return useOS.getState().close(win.id);
+    setTabs(tabs.filter((_, n) => n !== i));
+    setActive(Math.min(active - Number(i < active), tabs.length - 2));
+  }
+  function travel(index: number) {
+    update({ index, query: '' });
+  }
+  function navigate(id: FolderId) {
+    if (path === id) return setQuery('');
+    update({ history: [...history.slice(0, index + 1), id], index: index + 1, query: '' });
+  }
+  const previousNavigation = useRef(win.navigation);
+  useEffect(() => {
+    if (previousNavigation.current !== win.navigation && win.folder)
+      update(makeTab(tab.key, win.folder));
+    previousNavigation.current = win.navigation;
+  }, [win.navigation, win.folder]);
+  const trail: FolderId[] =
+    path === 'home' || path === 'pc'
+      ? [path]
+      : path === 'documents' || path === 'portfolio'
+        ? ['pc', path]
+        : projectAt(path)
+          ? ['pc', 'portfolio', 'projects', path]
+          : ['pc', 'portfolio', path];
+  const address = trail.includes('portfolio')
+    ? 'D:\\' + trail.slice(2).map(folderName).join('\\')
+    : folderName(path);
+  function goAddress(value: string) {
+    const clean = (s: string) => s.trim().replaceAll('/', '\\').replace(/\\+$/, '').toLowerCase();
+    const input = clean(value);
+    const locations: FolderId[] = [
+      'home',
+      'pc',
+      'documents',
+      'portfolio',
+      ...folders.map((f) => f.id),
+      ...profile.projects.map(projectPath),
+    ];
+    const target = locations.find((id) => {
+      const name = folderName(id);
+      const full =
+        id === 'portfolio'
+          ? 'D:'
+          : id === 'documents'
+            ? 'This PC\\Documents'
+            : 'D:\\' + (projectAt(id) ? 'Projects\\' : '') + name;
+      return [name, id, full, full.replace('D:', 'This PC\\Portfolio (D:)')].some(
+        (v) => clean(v) === input,
+      );
+    });
+    if (target) {
+      navigate(target);
+      setEditing(false);
+    } else useOS.getState().notify('Location unavailable', 'Enter a portfolio folder or project name.');
+  }
   const showDetails = wide && details;
   const [selected, select] = useState<string[]>([]);
   const anchor = useRef('');
   const grid = useRef<HTMLDivElement>(null);
-  const [history, setHistory] = useState<FolderId[]>([win.folder ?? 'pc']);
-  const [index, setIndex] = useState(0);
-  const [query, setQuery] = useState('');
-  const [list, setList] = useState(false);
-  const [sorted, setSorted] = useState(false);
-  const path = !wide && history[index] === 'documents' ? 'home' : history[index];
-
-  const navigate = (id: FolderId) => {
-    setHistory((h) => [...h.slice(0, index + 1), id]);
-    setIndex((i) => i + 1);
-    setQuery('');
-  };
-  useEffect(() => {
-    if (win.folder) {
-      const detail = projectAt(win.folder);
-      setHistory(detail ? ['projects', win.folder] : [win.folder]);
-      setIndex(detail ? 1 : 0);
-      setQuery('');
-    }
-  }, [win.folder, win.navigation]); // External shortcuts start a fresh navigation history.
   const project = projectAt(path);
   const projectCount = query.trim() ? searchProjects(query).length : 0;
   const parent = project
@@ -74,13 +166,15 @@ export default function Explorer({ win }: { win: WindowState }) {
   const matchingNotes = documents(
     (s) => wide && s.files.some((f) => !f.deleted && f.name.toLowerCase().includes(query.toLowerCase())),
   );
-  const folderItems = folders.filter((f) => matchesFolder(f, query));
+  const folderItems = folders.filter(
+    (f) => (path !== 'home' || query || pins.ids.includes(f.id)) && matchesFolder(f, query),
+  );
   if (sorted) folderItems.sort((a, b) => a.name.localeCompare(b.name));
   const ids = folderItems.map((f) => f.id);
   useEffect(() => {
     select([]);
     anchor.current = '';
-  }, [path, query, win.navigation]);
+  }, [tab.key, path, query, win.navigation, expanded]);
   function choose(id: string, extend: boolean, toggle = false) {
     if (extend && anchor.current) {
       select(range(ids, anchor.current, id));
@@ -92,7 +186,13 @@ export default function Explorer({ win }: { win: WindowState }) {
     );
   }
   function keys(e: React.KeyboardEvent<HTMLDivElement>) {
-    if (!wide || (e.target as Element).closest('input,textarea,.doc-list')) return;
+    if (e.defaultPrevented) return;
+    if (
+      !wide ||
+      (e.target as Element).closest('.explorer-tabs-host') ||
+      (e.target as Element).closest('input,textarea,.doc-list')
+    )
+      return;
     const row = (e.target as Element).closest('.work-row');
     if ((row || !grid.current) && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
       const rows = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.work-row'));
@@ -150,17 +250,104 @@ export default function Explorer({ win }: { win: WindowState }) {
     content.scrollTop +=
       (Math.max(0, rect.bottom - bounds.bottom) + Math.min(0, rect.top - bounds.top)) / scale;
   }
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    setHost(root.current?.closest('.app-window')?.querySelector('.explorer-tabs-host') ?? null);
+  }, []);
+  useLayoutEffect(() => {
+    const row = host?.querySelector('.file-tabs');
+    const current = row?.children[active] as HTMLElement | undefined;
+    if (row && current)
+      row.scrollLeft = Math.max(
+        current.offsetLeft + current.offsetWidth - row.clientWidth,
+        Math.min(row.scrollLeft, current.offsetLeft),
+      );
+  }, [active, host, tabs.length]);
+  useEffect(() => {
+    setEditing(false);
+    setExpanded(true);
+  }, [tab.key, path, query]);
+  useEffect(() => {
+    const el = root.current?.closest<HTMLElement>('.app-window');
+    el?.addEventListener('keydown', shortcut);
+    return () => el?.removeEventListener('keydown', shortcut);
+  });
+  function shortcut(e: KeyboardEvent) {
+    if (e.altKey && e.key === 'ArrowLeft' && index > 0) travel(index - 1);
+    else if (e.altKey && e.key === 'ArrowRight' && index < history.length - 1) travel(index + 1);
+    else if (e.altKey && e.key === 'ArrowUp') navigate(parent);
+    else if ((e.ctrlKey && e.key === 'l') || (e.altKey && e.key === 'd')) setEditing(true);
+    else if (e.ctrlKey && e.key === 'f') search.current?.select();
+    else if (e.ctrlKey && e.key === 't') addTab();
+    else if (e.ctrlKey && e.key === 'w') closeTab(active);
+    else return false;
+    e.preventDefault();
+    return true;
+  }
+  const sortable =
+    ['pc', 'portfolio', 'home', 'projects', 'documents'].includes(path) || Boolean(project && query);
   const isRoot = ['pc', 'home', 'portfolio'].includes(path);
   const notify = useOS((s) => s.notify);
   return (
-    <div className="explorer" onKeyDown={keys}>
+    <div className="explorer" ref={root} onKeyDown={keys}>
+      {host &&
+        createPortal(
+          <>
+            <div className="file-tabs">
+              {tabs.map((t, i) => {
+                const id = t.history[t.index],
+                  label = folderName(id);
+                return (
+                  <div
+                    className="file-tab"
+                    key={t.key}
+                    data-current={i === active}
+                    onAuxClick={(e) => {
+                      if (e.button === 1) closeTab(i);
+                    }}
+                  >
+                    <button
+                      title={label}
+                      aria-current={i === active ? 'page' : undefined}
+                      onClick={() => setActive(i)}
+                    >
+                      {id === 'home' ? (
+                        <Home size={16} />
+                      ) : (
+                        <Icon name={id === 'pc' ? 'pc' : 'explorer'} size={18} />
+                      )}
+                      <span>{label}</span>
+                    </button>
+                    <button
+                      title={'Close ' + label + ' tab'}
+                      aria-label={'Close ' + label + ' tab'}
+                      onClick={() => closeTab(i)}
+                    >
+                      <X size={13} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <button
+              className="new-file-tab"
+              aria-label="New tab"
+              title="New tab"
+              onClick={() => addTab()}
+            >
+              <Plus size={16} />
+            </button>
+          </>,
+          host,
+        )}
+
       <div className="explorer-address">
         <div className="navigation-buttons">
           <button
             aria-label="Go back"
             disabled={index === 0}
             onClick={() => {
-              setIndex((i) => i - 1);
+              travel(index - 1);
               setQuery('');
             }}
           >
@@ -170,7 +357,7 @@ export default function Explorer({ win }: { win: WindowState }) {
             aria-label="Go forward"
             disabled={index === history.length - 1}
             onClick={() => {
-              setIndex((i) => i + 1);
+              travel(index + 1);
               setQuery('');
             }}
           >
@@ -184,28 +371,57 @@ export default function Explorer({ win }: { win: WindowState }) {
             <ArrowUp size={17} />
           </button>
         </div>
-        <nav className="breadcrumbs" aria-label="Folder path">
-          <button aria-label="This PC" onClick={() => navigate('pc')}>
-            <Icon name="pc" size={18} />
-            <span>This PC</span>
-          </button>
-          {path !== 'pc' && path !== 'home' && path !== 'documents' && (
-            <>
-              <ChevronRight size={13} />
-              <button onClick={() => navigate('portfolio')}>Portfolio (D:)</button>
-            </>
-          )}
-          {!isRoot && (
-            <>
-              <ChevronRight size={13} />
-              <span>{folderName(path)}</span>
-            </>
-          )}
-        </nav>
+        {editing ? (
+          <input
+            className="breadcrumbs path-input"
+            aria-label="Address"
+            autoFocus
+            defaultValue={address}
+            onFocus={(e) => e.target.select()}
+            onBlur={() => setEditing(false)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setEditing(false);
+              if (e.key === 'Enter') goAddress(e.currentTarget.value);
+            }}
+          />
+        ) : (
+          <nav className="breadcrumbs" aria-label="Folder path" onClick={() => setEditing(true)}>
+            {trail.map((id, i) => (
+              <button
+                className="path-part"
+                key={id}
+                title={folderName(id)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(id);
+                }}
+              >
+                {i === 0 ? (
+                  id === 'home' ? (
+                    <Home size={16} />
+                  ) : (
+                    <Icon name="pc" size={17} />
+                  )
+                ) : (
+                  <ChevronRight size={13} />
+                )}
+                <span>{folderName(id)}</span>
+              </button>
+            ))}
+            <button aria-label="Edit address" className="edit-path" title="Edit address (Alt+D)">
+              <ChevronDown size={14} />
+            </button>
+          </nav>
+        )}
+
         <label className="explorer-search">
           <Search size={15} />
           <input
+            ref={search}
             value={query}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setQuery('');
+            }}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={`Search ${folderName(path)}`}
             aria-label={`Search ${folderName(path)}`}
@@ -227,13 +443,32 @@ export default function Explorer({ win }: { win: WindowState }) {
             <span>New note</span>
           </button>
           <span className="command-divider" />
-          <button onClick={() => setSorted((s) => !s)} aria-pressed={sorted}>
-            <ArrowDownAZ size={17} />
-            <span>{sorted ? 'Name' : 'Sort'}</span>
-            <ChevronDown size={12} />
+          <button
+            title="Copy as path"
+            aria-label="Copy as path"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(address);
+                notify('Path copied', address);
+              } catch {
+                setEditing(true);
+              }
+            }}
+          >
+            <Copy size={16} />
           </button>
+          {sortable && (
+            <button
+              title={sorted ? 'Restore original order' : 'Sort by name'}
+              onClick={() => setSorted(!sorted)}
+              aria-pressed={sorted}
+            >
+              <ArrowDownAZ size={17} />
+              <span>{sorted ? 'Name' : 'Sort'}</span>
+            </button>
+          )}
         </div>
-        {path !== 'documents' && (
+        {isRoot && (
           <div className="view-controls">
             <button
               className={!showDetails && !list ? 'selected' : ''}
@@ -269,11 +504,19 @@ export default function Explorer({ win }: { win: WindowState }) {
       </div>
       <div className="explorer-layout">
         <aside className="explorer-sidebar">
-          <button className={path === 'home' ? 'selected' : ''} onClick={() => navigate('home')}>
+          <button
+            title="Home"
+            className={path === 'home' ? 'selected' : ''}
+            onClick={() => navigate('home')}
+          >
             <Home size={16} />
             Home
           </button>
-          <button className={path === 'pc' ? 'selected' : ''} onClick={() => navigate('pc')}>
+          <button
+            title="This PC"
+            className={path === 'pc' ? 'selected' : ''}
+            onClick={() => navigate('pc')}
+          >
             <Icon name="pc" size={17} />
             This PC
           </button>
@@ -297,11 +540,12 @@ export default function Explorer({ win }: { win: WindowState }) {
             </button>
           )}
           <div className="sidebar-divider" />
-          <span className="sidebar-label">PINNED</span>
+          <span className="sidebar-label">Quick access</span>
           {folders
-            .filter((f) => ['about', 'projects', 'experience', 'resume', 'contact'].includes(f.id))
+            .filter((f) => pins.ids.includes(f.id))
             .map((f) => (
               <button
+                title={f.name}
                 className={path === f.id || (project && f.id === 'projects') ? 'selected' : ''}
                 key={f.id}
                 onContextMenu={(e) =>
@@ -311,6 +555,7 @@ export default function Explorer({ win }: { win: WindowState }) {
                     location: 'Portfolio (D:)',
                     description: f.description,
                     open: () => navigate(f.id),
+                    actions: folderActions(f.id),
                   })
                 }
                 onClick={() => navigate(f.id)}
@@ -319,16 +564,22 @@ export default function Explorer({ win }: { win: WindowState }) {
                 {f.name}
               </button>
             ))}
-          <div className="sidebar-bottom">
-            <HardDrive size={14} />
-            <span>
-              Portfolio (D:)<small>Made for exploring</small>
-            </span>
-          </div>
+          <div className="sidebar-divider" />
+          <button
+            title="Portfolio (D:)"
+            className={path === 'portfolio' ? 'selected' : ''}
+            onClick={() => navigate('portfolio')}
+          >
+            <HardDrive size={17} />
+            Portfolio (D:)
+          </button>
         </aside>
         <div
           className="explorer-content"
-          key={wide ? path : undefined}
+          key={tab.key + path}
+          onClick={(e) => {
+            if (!(e.target as Element).closest('button')) select([]);
+          }}
           onContextMenu={(e) => {
             const a = (e.target as Element).closest('a');
             if (!a && !(e.target as Element).closest('input,button,textarea,.edit-name'))
@@ -339,7 +590,9 @@ export default function Explorer({ win }: { win: WindowState }) {
                 label: 'New text document',
                 open: () => openNote(),
                 actions: {
-                  [sorted ? 'Default order' : 'Sort by name']: () => setSorted(!sorted),
+                  ...(sortable
+                    ? { [sorted ? 'Default order' : 'Sort by name']: () => setSorted(!sorted) }
+                    : {}),
                   ...(isRoot
                     ? {
                         Details: () => setDetails(true),
@@ -366,70 +619,74 @@ export default function Explorer({ win }: { win: WindowState }) {
             <Documents query={query} sorted={sorted} />
           ) : isRoot ? (
             <>
-              {path === 'home' && !query && (
-                <div className="explorer-welcome">
-                  <span className="eyebrow">HELLO, VISITOR.</span>
-                  <h2>Good to have you here.</h2>
-                  <p>A few folders. A lot to discover.</p>
-                </div>
-              )}
               {path === 'pc' && !query && (
                 <>
-                  <div className="section-label">
+                  <button
+                    className="section-label"
+                    aria-expanded={drives}
+                    onClick={() => setDrives(!drives)}
+                  >
                     <ChevronDown size={15} />
                     Devices and drives <span>(2)</span>
-                  </div>
-                  <div className="drive-grid">
-                    <button
-                      className="drive-card"
-                      onContextMenu={(e) =>
-                        menu?.(e, {
-                          name: 'System (C:)',
-                          kind: 'Virtual drive',
-                          location: 'This PC',
-                          open: () => useOS.getState().open('settings'),
-                        })
-                      }
-                      onClick={() => useOS.getState().open('settings')}
-                    >
-                      <HardDrive size={42} />
-                      <div>
-                        <strong>System (C:)</strong>
-                        <div className="drive-meter">
-                          <i style={{ width: '32%' }} />
+                  </button>
+                  {drives && (
+                    <div className="drive-grid">
+                      <button
+                        className="drive-card"
+                        onContextMenu={(e) =>
+                          menu?.(e, {
+                            name: 'System (C:)',
+                            kind: 'Virtual drive',
+                            location: 'This PC',
+                            open: () => useOS.getState().open('settings'),
+                          })
+                        }
+                        onClick={() => useOS.getState().open('settings')}
+                      >
+                        <HardDrive size={42} />
+                        <div>
+                          <strong>System (C:)</strong>
+                          <div className="drive-meter">
+                            <i style={{ width: '32%' }} />
+                          </div>
+                          <small>Applications and preferences</small>
                         </div>
-                        <small>Applications and preferences</small>
-                      </div>
-                    </button>
-                    <button
-                      className="drive-card portfolio-drive"
-                      onContextMenu={(e) =>
-                        menu?.(e, {
-                          name: 'Portfolio (D:)',
-                          kind: 'Virtual drive',
-                          location: 'This PC',
-                          open: () => navigate('portfolio'),
-                        })
-                      }
-                      onClick={() => navigate('portfolio')}
-                    >
-                      <HardDrive size={42} />
-                      <div>
-                        <strong>Portfolio (D:)</strong>
-                        <div className="drive-meter">
-                          <i style={{ width: '68%' }} />
+                      </button>
+                      <button
+                        className="drive-card portfolio-drive"
+                        onContextMenu={(e) =>
+                          menu?.(e, {
+                            name: 'Portfolio (D:)',
+                            kind: 'Virtual drive',
+                            location: 'This PC',
+                            open: () => navigate('portfolio'),
+                          })
+                        }
+                        onClick={() => navigate('portfolio')}
+                      >
+                        <HardDrive size={42} />
+                        <div>
+                          <strong>Portfolio (D:)</strong>
+                          <div className="drive-meter">
+                            <i style={{ width: '68%' }} />
+                          </div>
+                          <small>Projects, files and documents</small>
                         </div>
-                        <small>Projects, files and documents</small>
-                      </div>
-                    </button>
-                  </div>
+                      </button>
+                    </div>
+                  )}
                 </>
               )}
-              <div className="section-label">
+              <button
+                className="section-label"
+                aria-expanded={expanded}
+                onClick={() => setExpanded(!expanded)}
+              >
                 <ChevronDown size={15} />
-                {query ? 'Search results' : 'Folders'} <span>({folderItems.length + projectCount})</span>
-              </div>
-              {folderItems.length ? (
+                {query ? 'Matching folders' : path === 'home' ? 'Quick access' : 'Folders'}{' '}
+                <span>({folderItems.length})</span>
+              </button>
+              {!expanded ? null : folderItems.length ? (
                 <div
                   ref={grid}
                   className={`folder-grid ${showDetails ? 'details-view' : list ? 'list-view' : ''}`}
@@ -458,7 +715,11 @@ export default function Explorer({ win }: { win: WindowState }) {
                           location: folderName(path),
                           description: f.description,
                           open: () => navigate(f.id),
+                          actions: folderActions(f.id),
                         });
+                      }}
+                      onAuxClick={(e) => {
+                        if (e.button === 1) addTab(f.id);
                       }}
                       onClick={(e) => {
                         if (wide && (e.ctrlKey || e.metaKey || e.shiftKey))
@@ -476,8 +737,12 @@ export default function Explorer({ win }: { win: WindowState }) {
                 </div>
               ) : query && (matchingNotes || projectCount > 0) ? null : (
                 <Empty
-                  title="Nothing matches that search."
-                  text="Try another folder name."
+                  title={query ? 'Nothing matches that search.' : 'No pinned folders'}
+                  text={
+                    query
+                      ? 'Try another folder name.'
+                      : 'Right-click a folder in This PC to pin it here.'
+                  }
                   icon="folder"
                 />
               )}
@@ -504,17 +769,7 @@ export default function Explorer({ win }: { win: WindowState }) {
             : `${folderName(path)}`}
           {wide && isRoot && <span aria-live="polite">　·　{selected.length} selected</span>}
         </span>
-        <span>
-          {isRoot
-            ? innerWidth < 760
-              ? 'Tap a folder to explore'
-              : 'Click a folder to explore'
-            : path === 'documents'
-              ? 'Text documents'
-              : 'Portfolio (D:)'}
-          <span className="status-separator" />
-          Virtual file system
-        </span>
+        <span>{address}</span>
       </footer>
     </div>
   );

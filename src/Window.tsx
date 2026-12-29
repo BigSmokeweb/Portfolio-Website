@@ -150,17 +150,21 @@ export default function AppWindow({ win, children }: { win: WindowState; childre
             if (!mobile && !(e.target as HTMLElement).closest('button')) maximize(win.id);
           }}
         >
-          <div className="window-tab">
-            <Icon name={win.id} size={20} />
-            <span>{appNames[win.id]}</span>
-            <button
-              className="window-tab-close"
-              onClick={() => close(win.id)}
-              aria-label={`Close ${appNames[win.id]} tab`}
-            >
-              <X size={13} />
-            </button>
-          </div>
+          {win.id === 'pc' || win.id === 'explorer' ? (
+            <div className="explorer-tabs-host" />
+          ) : (
+            <div className="window-tab">
+              <Icon name={win.id} size={20} />
+              <span>{appNames[win.id]}</span>
+              <button
+                className="window-tab-close"
+                onClick={() => close(win.id)}
+                aria-label={`Close ${appNames[win.id]} tab`}
+              >
+                <X size={13} />
+              </button>
+            </div>
+          )}
           <div className="window-controls">
             <button onClick={() => minimize(win.id)} aria-label={`Minimize ${appNames[win.id]}`}>
               <Minus size={15} />
